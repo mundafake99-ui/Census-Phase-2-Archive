@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Census Phase 2 Archive</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            canvas: '#F6F4EF',
+            surface: '#FFFFFF',
+            ink: '#1A242F',
+            muted: '#5D6B7A',
+            accent: '#1E3A5F',
+            accentSoft: '#EBF1F6',
+            ochre: '#B86B27',
+            ochreSoft: '#FBF1E6',
+            line: '#E4DFD5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #F6F4EF;
+      color: #1A242F;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .hero-scrim {
+      background: linear-gradient(180deg, rgba(16, 25, 36, 0.30) 0%, rgba(16, 25, 36, 0.56) 52%, rgba(12, 20, 30, 0.88) 100%);
+    }
+
+    .card-img {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-card:hover .card-img {
+      transform: scale(1.035);
+    }
+
+    .modal-backdrop {
+      background: rgba(15, 23, 33, 0.76);
+      backdrop-filter: blur(5px);
+    }
+
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden antialiased selection:bg-accent/15 selection:text-accent">
+
+  <!-- Responsive Sticky Header -->
+  <header class="sticky top-0 z-30 border-b border-line/80 bg-canvas/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="M21 15l-5-5L5 20" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold tracking-tight text-ink sm:text-base">Census Phase 2 Archive</p>
+          <p class="hidden truncate text-[11px] font-medium uppercase tracking-wider text-muted sm:block">Photo Gallery
+          </p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <button id="refreshBtn" type="button"
+          class="hidden rounded-full border border-line bg-surface px-3 py-2 text-xs font-medium text-muted shadow-sm transition hover:text-accent sm:inline-flex">Refresh</button>
+
+        <button id="openQueueTabBtn" type="button"
+          class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-medium text-ink shadow-sm transition hover:border-ochre/40 hover:text-ochre sm:px-4 sm:text-sm">
+          <span>Queue</span>
+          <span id="headerPendingBadge"
+            class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ochreSoft px-1.5 text-[11px] font-semibold text-ochre">0</span>
+        </button>
+
+        <button id="openUploadBtn" type="button"
+          class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-accent/90 sm:px-4 sm:text-sm">
+          <span>Upload</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner using hero.jpg (your uploaded oath photo) -->
+  <section class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
+    <div class="relative overflow-hidden rounded-2xl border border-line/70 shadow-md sm:rounded-3xl">
+      <img src="hero.jpg" alt="Census Phase 2 Archive"
+        class="h-[230px] w-full object-cover object-center sm:h-[290px]" />
+      <div
+        class="hero-scrim absolute inset-0 flex flex-col justify-end gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+        <div>
+          <span
+            class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white backdrop-blur-sm sm:text-[11px]">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            Census Phase 2 • Official Gallery
+          </span>
+          <h1 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-5xl">
+            Census Phase 2 Archive
+          </h1>
+          <p class="mt-1.5 max-w-xl text-xs text-white/85 sm:text-sm">
+            Upload multiple photos in seconds, track live queue count, like, and download originals.
+          </p>
+        </div>
+        <button id="heroUploadBtn" type="button"
+          class="w-fit shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-ink shadow-sm transition hover:bg-canvas sm:px-5 sm:py-2.5 sm:text-sm">
+          + Upload 2–5 Photos
+        </button>
+      </div>
+    </div>
+
+    <div id="configWarning"
+      class="mt-4 hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+      <strong>Almost ready:</strong> Open <code>index.html</code> and replace <code>PASTE_YOUR_WEB_APP_URL_HERE</code>
+      with your deployed Google Apps Script Web App URL.
+    </div>
+
+    <!-- Live Public Stats Strip -->
+    <div class="mt-3.5 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-4 sm:gap-4">
+      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
+        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">Published</p>
+        <p id="statPublished" class="mt-0.5 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
+        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">In Queue (Locked)</p>
+        <p id="statPending" class="mt-0.5 font-serif text-2xl font-semibold text-ochre sm:text-3xl">0</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
+        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">Total Uploaded</p>
+        <p id="statTotal" class="mt-0.5 font-serif text-2xl font-semibold text-accent sm:text-3xl">0</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
+        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">Total Likes</p>
+        <p id="statLikes" class="mt-0.5 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Gallery Section -->
+  <main id="archive" class="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-6">
+    <div
+      class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div class="scrollbar-none flex items-center gap-2 overflow-x-auto pb-0.5 lg:pb-0">
+        <button id="tabPublished" type="button"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition sm:px-4 sm:text-sm">
+          <span>Published</span>
+          <span id="tabPublishedCount" class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold">0</span>
+        </button>
+        <button id="tabPending" type="button"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ochreSoft hover:text-ochre sm:px-4 sm:text-sm">
+          <span>In Queue</span>
+          <span id="tabPendingCount"
+            class="rounded-full bg-ochreSoft px-2 py-0.5 text-[11px] font-semibold text-ochre">0</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div class="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
+          <input id="searchInput" type="search" placeholder="Search note or date..."
+            class="w-full rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
+        </div>
+        <select id="sortSelect" aria-label="Sort photos"
+          class="rounded-full border border-line bg-canvas/70 px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:text-sm">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="popular">Most liked</option>
+        </select>
+        <div class="inline-flex rounded-full border border-line bg-canvas/70 p-0.5">
+          <button id="gridViewBtn" type="button"
+            class="rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink shadow-sm">Grid</button>
+          <button id="timelineViewBtn" type="button"
+            class="rounded-full px-2.5 py-1 text-xs font-medium text-muted">Timeline</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Unlock Banner -->
+    <div id="queueInfoBanner"
+      class="mt-4 hidden flex-col gap-3 rounded-2xl border border-ochre/25 bg-ochreSoft/70 px-4 py-3 text-xs text-ink sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p id="adminStatusText"><span class="font-semibold text-ochre">Queue Protected:</span> Pending photos are hidden
+        from visitors. Enter Admin PIN to inspect clearly and publish.</p>
+      <div class="flex shrink-0 items-center gap-2">
+        <button id="openPinModalBtn" type="button"
+          class="rounded-full bg-ochre px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-ochre/90">Enter
+          Admin PIN to View</button>
+        <button id="lockAdminBtn" type="button"
+          class="hidden rounded-full border border-ochre/30 bg-white px-3.5 py-1.5 text-xs font-medium text-ochre">Lock
+          Queue</button>
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
+      <p id="resultCount" class="text-xs font-medium text-muted">Loading gallery...</p>
+      <p id="helperHint" class="text-[11px] text-muted">Tap any photo to view full size or download</p>
+    </div>
+
+    <div id="galleryContainer" class="mt-4"></div>
+
+    <div id="emptyState"
+      class="mt-10 hidden rounded-3xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
+      <p class="font-serif text-xl font-medium text-ink">No photos in this view</p>
+      <p class="mt-1 text-sm text-muted">Tap "Upload" to add new Census Phase 2 photos.</p>
+    </div>
+  </main>
+
+  <!-- Admin PIN Modal -->
+  <div id="pinModal" class="modal-backdrop fixed inset-0 z-[55] hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-ochre">Admin Access Only</p>
+          <h3 class="mt-0.5 font-serif text-2xl font-medium text-ink">Unlock Queue</h3>
+          <p class="mt-1 text-xs text-muted">Enter your Admin PIN to reveal private queue photos and publish them live.
+          </p>
+        </div>
+        <button id="closePinModalBtn" type="button"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
+      </div>
+      <form id="pinForm" class="mt-4 space-y-3">
+        <input id="pinField" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter Admin PIN"
+          required
+          class="w-full rounded-xl border border-line bg-canvas/60 px-4 py-2.5 text-center text-base font-semibold tracking-widest text-ink focus:border-accent focus:bg-surface focus:outline-none" />
+        <p id="pinErrorMsg" class="hidden text-center text-xs font-medium text-red-600"></p>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelPinBtn" type="button"
+            class="flex-1 rounded-full border border-line py-2 text-sm font-medium text-muted">Cancel</button>
+          <button id="verifyPinBtn" type="submit"
+            class="flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Unlock
+            &amp; View</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div
+      class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-surface shadow-2xl lg:flex-row">
+      <button id="closeLightboxBtn" type="button"
+        class="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink/75 text-white hover:bg-ink">×</button>
+      <div class="relative flex min-h-[240px] flex-1 items-center justify-center bg-[#121922] lg:min-h-[480px]">
+        <img id="lbImage" src="" alt="" class="max-h-[52vh] w-full object-contain lg:max-h-[84vh]" />
+        <button id="lbPrevBtn" type="button"
+          class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30">‹</button>
+        <button id="lbNextBtn" type="button"
+          class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30">›</button>
+      </div>
+      <div class="flex w-full shrink-0 flex-col justify-between overflow-y-auto p-5 sm:p-6 lg:w-80">
+        <div>
+          <span id="lbStatusBadge"
+            class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"></span>
+          <p id="lbNote" class="mt-2.5 font-serif text-xl font-medium leading-snug text-ink"></p>
+          <p id="lbDateTime" class="mt-1.5 text-xs font-medium text-muted"></p>
+        </div>
+        <div class="mt-5 space-y-2.5 border-t border-line pt-4">
+          <button id="lbPublishBtn" type="button"
+            class="hidden w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700">Publish
+            Live Now</button>
+          <button id="lbLikeBtn" type="button"
+            class="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-sm font-medium text-ink hover:border-rose-300 hover:text-rose-600"><span
+              id="lbLikeText">♥ Like</span></button>
+          <a id="lbDownloadOriginalLink" href="#" target="_blank" rel="noopener"
+            class="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Download
+            Original</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fast Multi-Photo Upload Modal -->
+  <div id="uploadModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div
+      class="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+      <div class="flex items-start justify-between border-b border-line px-5 py-4 sm:px-6">
+        <div>
+          <h2 class="font-serif text-xl font-medium text-ink sm:text-2xl">Upload Photos</h2>
+          <p class="mt-0.5 text-xs text-muted">Select 1 to 5 photos at once. Uploaded photos stay hidden in queue until
+            Admin approves.</p>
+        </div>
+        <button id="closeUploadBtn" type="button"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
+      </div>
+
+      <form id="uploadForm" class="flex flex-1 flex-col overflow-y-auto p-5 sm:p-6">
+        <label for="fileInput"
+          class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-4 text-center transition hover:border-accent/50 hover:bg-accentSoft/40 sm:p-5">
+          <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
+          <p class="text-sm font-medium text-ink">Tap to select 2–5 photos together</p>
+          <p class="mt-0.5 text-xs text-muted">Auto-compressed before upload for fast mobile data saving</p>
+        </label>
+
+        <div class="mt-4">
+          <label for="batchNoteInput" class="mb-1 block text-xs font-medium text-ink">Quick brief line
+            (optional)</label>
+          <input id="batchNoteInput" type="text" maxlength="90" placeholder="e.g. Census Training — Day 1"
+            class="w-full rounded-xl border border-line bg-canvas/60 px-3.5 py-2 text-sm focus:border-accent focus:bg-surface focus:outline-none" />
+        </div>
+
+        <div id="selectedFilesList" class="mt-4 space-y-2.5"></div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <span id="selectedCountLabel" class="text-xs font-medium text-muted">0 photos selected</span>
+          <div class="flex items-center gap-2">
+            <button id="cancelUploadBtn" type="button"
+              class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
+            <button id="submitUploadBtn" type="submit"
+              class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload
+              to Queue</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 translate-y-4 rounded-full bg-ink px-4 py-2.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-300 sm:text-sm">
+  </div>
+
+  <script>
+    // =========================================================================
+    // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzH9Dfe2mBpH21fJ_R_WP1GSVtTffbWkvlYQvVzIYeiB60Anze1M3CKIcDD979Fx5EEtQ/exec';
+
+    let approvedPhotos = [];
+    let pendingPhotos = [];
+    let likedIds = new Set();
+    let activeTab = 'approved';
+    let searchQuery = '';
+    let sortBy = 'newest';
+    let viewMode = 'grid';
+    let currentLightboxIndex = -1;
+    let stagedUploads = [];
+    let adminPinUnlocked = '';
+    let toastTimer = null;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('census_p2_live_likes') || '[]');
+      if (Array.isArray(saved)) likedIds = new Set(saved);
+    } catch (_) { }
+
+    function saveLikes() {
+      try { localStorage.setItem('census_p2_live_likes', JSON.stringify([...likedIds])); } catch (_) { }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function isConfigured() {
+      return APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://script.google.com/');
+    }
+
+    async function loadPhotos() {
+      if (!isConfigured()) {
+        document.getElementById('configWarning').classList.remove('hidden');
+        document.getElementById('resultCount').textContent = 'Waiting for Apps Script URL configuration';
+        renderStatsAndTabs();
+        renderGallery();
+        return;
+      }
+      document.getElementById('resultCount').textContent = 'Syncing with Google Drive...';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const data = await res.json();
+        if (data.ok) {
+          approvedPhotos = Array.isArray(data.approved) ? data.approved : [];
+          if (!adminPinUnlocked) {
+            pendingPhotos = Array.isArray(data.pending) ? data.pending : [];
+          } else {
+            await fetchUnlockedQueue(adminPinUnlocked);
+          }
+          renderStatsAndTabs();
+          renderGallery();
+        }
+      } catch (_) {
+        showToast('Network error loading gallery.');
+      }
+    }
+
+    async function fetchUnlockedQueue(pin) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'getQueue', pin })
+      });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.pending)) {
+        pendingPhotos = data.pending;
+        return true;
+      }
+      return false;
+    }
+
+    function getFilteredList() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = activeTab === 'approved' ? [...approvedPhotos] : [...pendingPhotos];
+      if (q && !(activeTab === 'pending' && !adminPinUnlocked)) {
+        list = list.filter(p =>
+          (p.note || '').toLowerCase().includes(q) ||
+          formatDate(p.date).toLowerCase().includes(q) ||
+          (p.date || '').includes(q)
+        );
+      }
+      list.sort((a, b) => {
+        if (sortBy === 'oldest') return (a.date + a.time).localeCompare(b.date + b.time);
+        if (sortBy === 'popular') return (b.likes || 0) - (a.likes || 0);
+        return (b.date + b.time).localeCompare(a.date + a.time);
+      });
+      return list;
+    }
+
+    function renderStatsAndTabs() {
+      const pubCount = approvedPhotos.length;
+      const penCount = pendingPhotos.length;
+      const likesTotal = approvedPhotos.reduce((sum, p) => sum + (Number(p.likes) || 0), 0);
+
+      document.getElementById('statPublished').textContent = pubCount;
+      document.getElementById('statPending').textContent = penCount;
+      document.getElementById('statTotal').textContent = pubCount + penCount;
+      document.getElementById('statLikes').textContent = likesTotal;
+      document.getElementById('headerPendingBadge').textContent = penCount;
+
+      document.getElementById('tabPublishedCount').textContent = pubCount;
+      document.getElementById('tabPendingCount').textContent = penCount;
+
+      document.getElementById('tabPublished').className = activeTab === 'approved'
+        ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition sm:px-4 sm:text-sm'
+        : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-muted transition hover:bg-accentSoft hover:text-accent sm:px-4 sm:text-sm';
+
+      document.getElementById('tabPending').className = activeTab === 'pending'
+        ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ochre px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition sm:px-4 sm:text-sm'
+        : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ochreSoft hover:text-ochre sm:px-4 sm:text-sm';
+
+      const banner = document.getElementById('queueInfoBanner');
+      if (activeTab === 'pending') {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+
+      const statusText = document.getElementById('adminStatusText');
+      const unlockBtn = document.getElementById('openPinModalBtn');
+      const lockBtn = document.getElementById('lockAdminBtn');
+      if (activeTab === 'pending' && adminPinUnlocked) {
+        statusText.innerHTML = '<span class="font-semibold text-emerald-700">Admin Unlocked:</span> Inspect photos clearly below, then click <strong>Publish</strong> to make them live for everyone.';
+        unlockBtn.classList.add('hidden');
+        lockBtn.classList.remove('hidden');
+      } else {
+        statusText.innerHTML = '<span class="font-semibold text-ochre">Queue Protected:</span> Pending photos are hidden from visitors. Enter Admin PIN to inspect clearly and publish.';
+        unlockBtn.classList.remove('hidden');
+        lockBtn.classList.add('hidden');
+      }
+    }
+
+    function renderGallery() {
+      const list = getFilteredList();
+      const container = document.getElementById('galleryContainer');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('resultCount').textContent = `Showing ${list.length} ${list.length === 1 ? 'photo' : 'photos'}`;
+
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const isQueueLocked = activeTab === 'pending' && !adminPinUnlocked;
+
+      container.innerHTML = `<div class="${viewMode === 'grid' ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5' : 'space-y-4'}">
+        ${list.map((p, idx) => {
+        if (isQueueLocked) {
+          return `
+            <article data-unlock-trigger="true" class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-ochre/35 bg-surface shadow-sm transition hover:shadow-md">
+              <div class="relative flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 p-5 text-center">
+                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <p class="mt-2.5 text-xs font-semibold uppercase tracking-wider text-white">Pending Admin Approval</p>
+                <p class="mt-1 text-[11px] text-white/75">Tap to enter Admin PIN &amp; view</p>
+              </div>
+              <div class="flex items-center justify-between p-3.5 text-xs text-muted">
+                <span>Uploaded ${formatDate(p.date)} • ${escapeHtml(p.time)}</span>
+                <span class="rounded-full bg-ochreSoft px-2.5 py-0.5 text-[11px] font-semibold text-ochre">Locked</span>
+              </div>
+            </article>`;
+        }
+
+        const isLiked = likedIds.has(p.id);
+        const isPending = p.status === 'pending';
+        return `
+          <article class="photo-card group flex flex-col overflow-hidden rounded-2xl border ${isPending ? 'border-ochre/40' : 'border-line'} bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div class="relative cursor-pointer overflow-hidden bg-canvas aspect-[4/3]" data-open-idx="${idx}">
+              <img src="${p.src}" loading="lazy" alt="${escapeHtml(p.note)}" class="card-img h-full w-full object-cover" />
+              ${isPending ? `<span class="absolute left-3 top-3 rounded-full bg-ochre px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">Ready to Review</span>` : ''}
+            </div>
+            <div class="p-3.5">
+              <p class="cursor-pointer truncate text-sm font-medium text-ink" data-open-idx="${idx}">${escapeHtml(p.note)}</p>
+              <div class="mt-2.5 flex items-center justify-between text-xs text-muted">
+                <span class="truncate pr-2">${formatDate(p.date)} • ${escapeHtml(p.time)}</span>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  ${!isPending ? `
+                  <button type="button" data-like-id="${p.id}" class="inline-flex items-center gap-1 rounded-full px-2 py-1 transition ${isLiked ? 'bg-rose-50 text-rose-600 font-semibold' : 'hover:bg-canvas hover:text-rose-600'}">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    <span>${p.likes}</span>
+                  </button>` : ''}
+                  <a href="${p.downloadUrl}" target="_blank" rel="noopener" class="rounded-full p-1.5 hover:bg-accentSoft hover:text-accent transition" title="Download Original">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </a>
+                </div>
+              </div>
+              ${isPending ? `
+              <div class="mt-3 flex gap-2 border-t border-line/70 pt-2.5">
+                <button type="button" data-approve-id="${p.id}" class="flex-1 rounded-full bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">Publish</button>
+                <button type="button" data-reject-id="${p.id}" class="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted hover:text-red-600">Reject</button>
+              </div>` : ''}
+            </div>
+          </article>`;
+      }).join('')}
+      </div>`;
+
+      container.querySelectorAll('[data-unlock-trigger]').forEach(el => el.addEventListener('click', openPinModal));
+      container.querySelectorAll('[data-open-idx]').forEach(el => el.addEventListener('click', () => openLightbox(Number(el.dataset.openIdx))));
+      container.querySelectorAll('[data-like-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendLike(btn.dataset.likeId); }));
+      container.querySelectorAll('[data-approve-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendModeration(btn.dataset.approveId, 'approve'); }));
+      container.querySelectorAll('[data-reject-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendModeration(btn.dataset.rejectId, 'reject'); }));
+    }
+
+    function openPinModal() {
+      document.getElementById('pinField').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('hidden');
+      document.getElementById('pinModal').classList.add('flex');
+      setTimeout(() => document.getElementById('pinField').focus(), 60);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('flex');
+    }
+
+    document.getElementById('pinForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const entered = document.getElementById('pinField').value.trim();
+      const err = document.getElementById('pinErrorMsg');
+      const btn = document.getElementById('verifyPinBtn');
+      if (!entered) return;
+      if (!isConfigured()) {
+        err.textContent = 'Connect your Apps Script URL in index.html first.';
+        err.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Unlocking...';
+      err.classList.add('hidden');
+      try {
+        const ok = await fetchUnlockedQueue(entered);
+        if (ok) {
+          adminPinUnlocked = entered;
+          closePinModal();
+          renderStatsAndTabs();
+          renderGallery();
+          showToast('Queue unlocked! Review photos and click Publish.');
+        } else {
+          err.textContent = 'Incorrect Admin PIN.';
+          err.classList.remove('hidden');
+        }
+      } catch (_) {
+        err.textContent = 'Could not reach server.';
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Unlock & View';
+      }
+    });
+
+    async function sendLike(id) {
+      if (likedIds.has(id)) { showToast('You already liked this photo.'); return; }
+      const item = approvedPhotos.find(x => x.id === id);
+      if (!item) return;
+      likedIds.add(id);
+      item.likes = (Number(item.likes) || 0) + 1;
+      saveLikes();
+      renderStatsAndTabs();
+      renderGallery();
+      if (currentLightboxIndex >= 0) openLightbox(currentLightboxIndex);
+      if (!isConfigured()) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'like', id })
+        });
+      } catch (_) { }
+    }
+
+    async function sendModeration(id, action) {
+      if (!adminPinUnlocked) { openPinModal(); return; }
+      showToast(action === 'approve' ? 'Publishing live...' : 'Removing photo...');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, id, pin: adminPinUnlocked })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          if (currentLightboxIndex >= 0) closeLightbox();
+          showToast(action === 'approve' ? 'Published! Live on gallery now.' : 'Photo removed.');
+          await loadPhotos();
+        } else {
+          showToast(data.error || 'Failed.');
+        }
+      } catch (_) {
+        showToast('Network error.');
+      }
+    }
+
+    function openLightbox(idx) {
+      if (activeTab === 'pending' && !adminPinUnlocked) { openPinModal(); return; }
+      const list = getFilteredList();
+      if (!list.length) return;
+      currentLightboxIndex = (idx + list.length) % list.length;
+      const p = list[currentLightboxIndex];
+      document.getElementById('lbImage').src = p.src;
+      document.getElementById('lbNote').textContent = p.note;
+      document.getElementById('lbDateTime').textContent = `Uploaded ${formatDate(p.date)} at ${p.time}`;
+      document.getElementById('lbDownloadOriginalLink').href = p.downloadUrl;
+      const badge = document.getElementById('lbStatusBadge');
+      const pubBtn = document.getElementById('lbPublishBtn');
+      const likeBtn = document.getElementById('lbLikeBtn');
+      if (p.status === 'pending') {
+        badge.textContent = 'Pending Review';
+        badge.className = 'inline-flex rounded-full bg-ochreSoft px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ochre';
+        pubBtn.classList.remove('hidden'); pubBtn.classList.add('flex');
+        likeBtn.classList.add('hidden');
+      } else {
+        badge.textContent = 'Published';
+        badge.className = 'inline-flex rounded-full bg-accentSoft px-2.5 py-0.5 text-[11px] font-semibold uppercase text-accent';
+        pubBtn.classList.add('hidden'); pubBtn.classList.remove('flex');
+        likeBtn.classList.remove('hidden');
+        document.getElementById('lbLikeText').textContent = `${likedIds.has(p.id) ? '♥ Liked' : '♥ Like'} (${p.likes})`;
+      }
+      document.getElementById('lightboxModal').classList.remove('hidden');
+      document.getElementById('lightboxModal').classList.add('flex');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+      document.getElementById('lightboxModal').classList.remove('flex');
+      currentLightboxIndex = -1;
+    }
+
+    function compressFile(file) {
+      return new Promise((resolve, reject) => {
+        const origKB = Math.max(1, Math.round(file.size / 1024));
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxW = 1280;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+            const compKB = Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024));
+            resolve({ id: 'st_' + Math.random().toString(36).slice(2, 9), dataUrl, origKB, compKB, note: '' });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderStagedFiles() {
+      const listEl = document.getElementById('selectedFilesList');
+      document.getElementById('selectedCountLabel').textContent = `${stagedUploads.length} photo(s) selected (max 5)`;
+      listEl.innerHTML = stagedUploads.map((item, idx) => `
+        <div class="flex items-center gap-3 rounded-2xl border border-line bg-canvas/50 p-2.5">
+          <img src="${item.dataUrl}" class="h-14 w-16 shrink-0 rounded-xl object-cover" />
+          <div class="min-w-0 flex-1">
+            <input type="text" maxlength="90" data-stage-note="${item.id}" value="${escapeHtml(item.note)}" placeholder="Brief line for photo ${idx + 1} (optional)" class="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none" />
+            <p class="mt-1 text-[11px] font-medium text-emerald-700">Compressed: ${item.origKB} KB → ~${item.compKB} KB</p>
+          </div>
+          <button type="button" data-remove-stage="${item.id}" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-muted hover:text-red-600">×</button>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-stage-note]').forEach(inp => inp.addEventListener('input', e => {
+        const f = stagedUploads.find(x => x.id === inp.dataset.stageNote);
+        if (f) f.note = e.target.value;
+      }));
+      listEl.querySelectorAll('[data-remove-stage]').forEach(btn => btn.addEventListener('click', () => {
+        stagedUploads = stagedUploads.filter(x => x.id !== btn.dataset.removeStage);
+        renderStagedFiles();
+      }));
+    }
+
+    document.getElementById('fileInput').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      const slots = 5 - stagedUploads.length;
+      for (const file of files.slice(0, slots)) {
+        try { stagedUploads.push(await compressFile(file)); } catch (_) { }
+      }
+      e.target.value = '';
+      renderStagedFiles();
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!stagedUploads.length) { showToast('Select at least 1 photo first.'); return; }
+      if (!isConfigured()) { showToast('Paste your Apps Script URL inside index.html first.'); return; }
+      const btn = document.getElementById('submitUploadBtn');
+      const batchNote = document.getElementById('batchNoteInput').value.trim();
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upload',
+            items: stagedUploads.map(x => ({
+              dataUrl: x.dataUrl,
+              note: x.note.trim() || batchNote || 'Census Phase 2 field photo'
+            }))
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          stagedUploads = [];
+          document.getElementById('batchNoteInput').value = '';
+          renderStagedFiles();
+          document.getElementById('uploadModal').classList.add('hidden');
+          document.getElementById('uploadModal').classList.remove('flex');
+          activeTab = 'pending';
+          showToast('Uploaded to private queue! Gmail alert sent.');
+          await loadPhotos();
+        } else {
+          showToast(data.error || 'Upload failed.');
+        }
+      } catch (_) {
+        showToast('Upload error. Check your Apps Script deployment.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload to Queue';
+      }
+    });
+
+    const openUpload = () => { document.getElementById('uploadModal').classList.remove('hidden'); document.getElementById('uploadModal').classList.add('flex'); };
+    const closeUpload = () => { document.getElementById('uploadModal').classList.add('hidden'); document.getElementById('uploadModal').classList.remove('flex'); };
+
+    document.getElementById('openUploadBtn').addEventListener('click', openUpload);
+    document.getElementById('heroUploadBtn').addEventListener('click', openUpload);
+    document.getElementById('closeUploadBtn').addEventListener('click', closeUpload);
+    document.getElementById('cancelUploadBtn').addEventListener('click', closeUpload);
+    document.getElementById('refreshBtn').addEventListener('click', loadPhotos);
+
+    document.getElementById('openPinModalBtn').addEventListener('click', openPinModal);
+    document.getElementById('closePinModalBtn').addEventListener('click', closePinModal);
+    document.getElementById('cancelPinBtn').addEventListener('click', closePinModal);
+    document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      adminPinUnlocked = '';
+      loadPhotos();
+      showToast('Queue locked.');
+    });
+
+    document.getElementById('openQueueTabBtn').addEventListener('click', () => { activeTab = 'pending'; renderStatsAndTabs(); renderGallery(); });
+    document.getElementById('tabPublished').addEventListener('click', () => { activeTab = 'approved'; renderStatsAndTabs(); renderGallery(); });
+    document.getElementById('tabPending').addEventListener('click', () => { activeTab = 'pending'; renderStatsAndTabs(); renderGallery(); });
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderGallery(); });
+    document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; renderGallery(); });
+    document.getElementById('gridViewBtn').addEventListener('click', () => { viewMode = 'grid'; renderGallery(); });
+    document.getElementById('timelineViewBtn').addEventListener('click', () => { viewMode = 'timeline'; renderGallery(); });
+    document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrevBtn').addEventListener('click', () => openLightbox(currentLightboxIndex - 1));
+    document.getElementById('lbNextBtn').addEventListener('click', () => openLightbox(currentLightboxIndex + 1));
+    document.getElementById('lbPublishBtn').addEventListener('click', () => {
+      const list = getFilteredList();
+      if (list[currentLightboxIndex]) sendModeration(list[currentLightboxIndex].id, 'approve');
+    });
+    document.getElementById('lbLikeBtn').addEventListener('click', () => {
+      const list = getFilteredList();
+      if (list[currentLightboxIndex]) sendLike(list[currentLightboxIndex].id);
+    });
+
+    loadPhotos();
+  </script>
+</body>
+
+</html>
