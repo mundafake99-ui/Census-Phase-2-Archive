@@ -190,6 +190,16 @@
 
     <!-- 4 Clickable Navigation Cards (Published | In Queue | Maps | Files) -->
     <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      
+      <button id="cardFiles" type="button"
+        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-accent/50 sm:px-5">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Files</p>
+          <span class="text-xs text-accent">↗</span>
+        </div>
+        <p id="statFiles" class="mt-1 font-serif text-2xl font-semibold text-accent sm:text-3xl">0</p>
+      </button>
+      
       <button id="cardPublished" type="button"
         class="nav-card rounded-2xl border-2 border-accent bg-surface px-4 py-3.5 text-left shadow-sm sm:px-5">
         <div class="flex items-center justify-between">
@@ -197,15 +207,6 @@
           <span class="text-xs text-accent">↗</span>
         </div>
         <p id="statPublished" class="mt-1 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
-      </button>
-
-      <button id="cardPending" type="button"
-        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ochre/50 sm:px-5">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">In Queue (Locked)</p>
-          <span class="text-xs text-ochre">↗</span>
-        </div>
-        <p id="statPending" class="mt-1 font-serif text-2xl font-semibold text-ochre sm:text-3xl">0</p>
       </button>
 
       <button id="cardMaps" type="button"
@@ -219,14 +220,18 @@
             only)</span></p>
       </button>
 
-      <button id="cardFiles" type="button"
-        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-accent/50 sm:px-5">
+      <button id="cardPending" type="button"
+        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ochre/50 sm:px-5">
         <div class="flex items-center justify-between">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Files</p>
-          <span class="text-xs text-accent">↗</span>
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">In Queue (Locked)</p>
+          <span class="text-xs text-ochre">↗</span>
         </div>
-        <p id="statFiles" class="mt-1 font-serif text-2xl font-semibold text-accent sm:text-3xl">0</p>
+        <p id="statPending" class="mt-1 font-serif text-2xl font-semibold text-ochre sm:text-3xl">0</p>
       </button>
+
+      
+
+      
     </div>
   </section>
 
@@ -528,7 +533,7 @@
     let hiddenCount = 0;
     let hiddenExpanded = false;
     let likedIds = new Set();
-    let activeSection = 'approved'; // 'approved' | 'pending' | 'maps' | 'files'
+    let activeSection = 'files'; // 'approved' | 'pending' | 'maps' | 'approved'
     let searchQuery = '';
     let sortBy = 'newest';
     let selectMode = false;
