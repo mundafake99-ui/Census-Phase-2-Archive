@@ -11,6 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
     rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -62,13 +64,49 @@
       backdrop-filter: blur(5px);
     }
 
-    .scrollbar-none::-webkit-scrollbar {
-      display: none;
+    .nav-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
 
-    .scrollbar-none {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .nav-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px;
+      padding: 2px;
+      box-shadow: 0 12px 32px rgba(15, 23, 33, 0.22);
+    }
+
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #1A242F;
+    }
+
+    .eb-label {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      color: #FFFFFF;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.9), 0 0 1px #000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .eb-label::before {
+      display: none !important;
+    }
+
+    .eb-map-zoomed .eb-label {
+      font-size: 12px;
     }
   </style>
 </head>
@@ -89,8 +127,8 @@
         </div>
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold tracking-tight text-ink sm:text-base">Census Phase 2 Archive</p>
-          <p class="hidden truncate text-[11px] font-medium uppercase tracking-wider text-muted sm:block">Photo Gallery
-          </p>
+          <p class="hidden truncate text-[11px] font-medium uppercase tracking-wider text-muted sm:block">Gallery • Maps
+            • Files</p>
         </div>
       </div>
 
@@ -117,25 +155,22 @@
   <section class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
     <div class="relative overflow-hidden rounded-2xl border border-line/70 shadow-md sm:rounded-3xl">
       <img src="hero.jpg" alt="Census Phase 2 Archive"
-        class="h-[230px] w-full object-cover object-center sm:h-[290px]" />
+        class="h-[210px] w-full object-cover object-center sm:h-[270px]" />
       <div
         class="hero-scrim absolute inset-0 flex flex-col justify-end gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div>
           <span
             class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white backdrop-blur-sm sm:text-[11px]">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-            Census Phase 2 • Official Gallery
+            CENSUS PHASE 2 • GALLERY • FILES
           </span>
           <h1 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-5xl">
             Census Phase 2 Archive
           </h1>
-          <p class="mt-1.5 max-w-xl text-xs text-white/85 sm:text-sm">
-            Upload multiple photos in seconds, track live queue count, like, and download originals.
-          </p>
         </div>
         <button id="heroUploadBtn" type="button"
           class="w-fit shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-ink shadow-sm transition hover:bg-canvas sm:px-5 sm:py-2.5 sm:text-sm">
-          + Upload Photos
+          + Upload Photos / Files
         </button>
       </div>
     </div>
@@ -153,70 +188,81 @@
         class="shrink-0 rounded-full bg-red-600 px-3.5 py-1.5 font-semibold text-white">Retry</button>
     </div>
 
-    <!-- Live Public Stats Strip -->
-    <div class="mt-3.5 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-4 sm:gap-4">
-      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
-        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">Published</p>
-        <p id="statPublished" class="mt-0.5 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
-      </div>
-      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
-        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">In Queue (Locked)</p>
-        <p id="statPending" class="mt-0.5 font-serif text-2xl font-semibold text-ochre sm:text-3xl">0</p>
-      </div>
-      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
-        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">Total Uploaded</p>
-        <p id="statTotal" class="mt-0.5 font-serif text-2xl font-semibold text-accent sm:text-3xl">0</p>
-      </div>
-      <div class="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm sm:px-5 sm:py-3.5">
-        <p class="text-[10px] font-medium uppercase tracking-wider text-muted sm:text-[11px]">Total Likes</p>
-        <p id="statLikes" class="mt-0.5 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
-      </div>
+    <!-- 4 Clickable Navigation Cards (Published | In Queue | Maps | Files) -->
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <button id="cardPublished" type="button"
+        class="nav-card rounded-2xl border-2 border-accent bg-surface px-4 py-3.5 text-left shadow-sm sm:px-5">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Published</p>
+          <span class="text-xs text-accent">↗</span>
+        </div>
+        <p id="statPublished" class="mt-1 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
+      </button>
+
+      <button id="cardPending" type="button"
+        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ochre/50 sm:px-5">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">In Queue (Locked)</p>
+          <span class="text-xs text-ochre">↗</span>
+        </div>
+        <p id="statPending" class="mt-1 font-serif text-2xl font-semibold text-ochre sm:text-3xl">0</p>
+      </button>
+
+      <button id="cardMaps" type="button"
+        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-emerald-600/50 sm:px-5">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Maps</p>
+          <span class="text-xs text-emerald-700">↗</span>
+        </div>
+        <p id="statMaps" class="mt-1 font-serif text-xl font-semibold leading-tight text-emerald-800 sm:text-2xl">
+          Laikera EBs <span class="mt-0.5 block font-sans text-[11px] font-medium text-muted">(for reference
+            only)</span></p>
+      </button>
+
+      <button id="cardFiles" type="button"
+        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-accent/50 sm:px-5">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Files</p>
+          <span class="text-xs text-accent">↗</span>
+        </div>
+        <p id="statFiles" class="mt-1 font-serif text-2xl font-semibold text-accent sm:text-3xl">0</p>
+      </button>
     </div>
   </section>
 
-  <!-- Main Gallery Section -->
+  <!-- Main Content Section -->
   <main id="archive" class="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-6">
-    <div
-      class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-      <div class="scrollbar-none flex items-center gap-2 overflow-x-auto pb-0.5 lg:pb-0">
-        <button id="tabPublished" type="button"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition sm:px-4 sm:text-sm">
-          <span>Published</span>
-          <span id="tabPublishedCount" class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold">0</span>
-        </button>
-        <button id="tabPending" type="button"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ochreSoft hover:text-ochre sm:px-4 sm:text-sm">
-          <span>In Queue</span>
-          <span id="tabPendingCount"
-            class="rounded-full bg-ochreSoft px-2 py-0.5 text-[11px] font-semibold text-ochre">0</span>
-        </button>
+
+    <!-- Gallery / Files Toolbar (hidden in Maps view) -->
+    <div id="galleryToolbar"
+      class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
+      <div class="relative min-w-0 flex-1 sm:max-w-xs">
+        <input id="searchInput" type="search" placeholder="Search note or date..."
+          class="w-full rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-        <div class="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
-          <input id="searchInput" type="search" placeholder="Search note or date..."
-            class="w-full rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
-        </div>
-        <select id="sortSelect" aria-label="Sort photos"
+      <div class="flex items-center gap-2">
+        <select id="sortSelect" aria-label="Sort items"
           class="rounded-full border border-line bg-canvas/70 px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:text-sm">
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>
           <option value="popular">Most liked</option>
         </select>
-        <div class="inline-flex rounded-full border border-line bg-canvas/70 p-0.5">
+
+        <div id="viewModeWrap" class="inline-flex rounded-full border border-line bg-canvas/70 p-0.5">
           <button id="gridViewBtn" type="button"
-            class="rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink shadow-sm">Grid</button>
+            class="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition">Grid</button>
           <button id="timelineViewBtn" type="button"
-            class="rounded-full px-2.5 py-1 text-xs font-medium text-muted">Timeline</button>
+            class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted transition hover:text-ink">Timeline</button>
         </div>
       </div>
     </div>
 
-    <!-- Admin Unlock Banner -->
+    <!-- Admin Unlock Banner (Queue View) -->
     <div id="queueInfoBanner"
       class="mt-4 hidden flex-col gap-3 rounded-2xl border border-ochre/25 bg-ochreSoft/70 px-4 py-3 text-xs text-ink sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <p id="adminStatusText"><span class="font-semibold text-ochre">Queue Protected:</span> Pending photos are hidden
-        from visitors. Enter Admin PIN to inspect clearly and publish.</p>
+      <p id="adminStatusText"><span class="font-semibold text-ochre">Queue Protected:</span> Pending photos &amp; files
+        are hidden from visitors. Enter Admin PIN to inspect clearly and publish.</p>
       <div class="flex shrink-0 items-center gap-2">
         <button id="openPinModalBtn" type="button"
           class="rounded-full bg-ochre px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-ochre/90">Enter
@@ -227,29 +273,45 @@
       </div>
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
-      <p id="resultCount" class="text-xs font-medium text-muted">Loading gallery...</p>
+    <!-- Result Count Strip -->
+    <div id="metaStrip" class="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
+      <p id="resultCount" class="text-xs font-medium text-muted">Loading archive...</p>
       <p id="helperHint" class="text-[11px] text-muted">Tap any photo to view full size or download</p>
     </div>
 
+    <!-- Gallery / Queue / Files Container -->
     <div id="galleryContainer" class="mt-4"></div>
 
+    <!-- Interactive Satellite Map Section (Laikera Charge EB KML) -->
+    <section id="mapsSection" class="mt-4 hidden space-y-3">
+      <div class="rounded-2xl border border-line bg-surface p-3 shadow-sm">
+        <input id="mapSearchInput" type="search" placeholder="Search EB No., Village, or Supervisor Circle..."
+          class="w-full rounded-full border border-line bg-canvas/70 px-4 py-2 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
+      </div>
+
+      <div class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+        <div id="ebMap" class="h-[72vh] min-h-[540px] w-full sm:h-[78vh] sm:min-h-[680px]"></div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
     <div id="emptyState"
       class="mt-10 hidden rounded-3xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
-      <p class="font-serif text-xl font-medium text-ink">No photos in this view</p>
-      <p class="mt-1 text-sm text-muted">Tap "Upload" to add new Census Phase 2 photos.</p>
+      <p class="font-serif text-xl font-medium text-ink">Nothing here yet</p>
+      <p class="mt-1 text-sm text-muted">Tap "Upload" to add photos or files to the archive.</p>
     </div>
   </main>
 
-  <!-- Admin PIN Modal -->
+  <!-- Admin PIN Modal (Used for Unlocking Queue AND Deleting Photos/Files) -->
   <div id="pinModal" class="modal-backdrop fixed inset-0 z-[55] hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-ochre">Admin Access Only</p>
-          <h3 class="mt-0.5 font-serif text-2xl font-medium text-ink">Unlock Queue</h3>
-          <p class="mt-1 text-xs text-muted">Enter your Admin PIN to reveal private queue photos and publish them live.
+          <p id="pinModalKicker" class="text-[11px] font-semibold uppercase tracking-wider text-ochre">Admin Access Only
           </p>
+          <h3 id="pinModalTitle" class="mt-0.5 font-serif text-2xl font-medium text-ink">Unlock Queue</h3>
+          <p id="pinModalSub" class="mt-1 text-xs text-muted">Enter your Admin PIN to reveal private queue items and
+            publish them live.</p>
         </div>
         <button id="closePinModalBtn" type="button"
           class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
@@ -300,31 +362,44 @@
           <a id="lbDownloadOriginalLink" href="#" target="_blank" rel="noopener"
             class="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Download
             Original</a>
+          <button id="lbDeleteBtn" type="button"
+            class="flex w-full items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100">Delete
+            Photo (Admin PIN)</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Fast Multi-Photo Upload Modal -->
+  <!-- Unified Upload Modal (Photo Gallery [Default] OR Files) -->
   <div id="uploadModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
     <div
       class="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
       <div class="flex items-start justify-between border-b border-line px-5 py-4 sm:px-6">
         <div>
-          <h2 class="font-serif text-xl font-medium text-ink sm:text-2xl">Upload Photos</h2>
-          <p class="mt-0.5 text-xs text-muted">Select multiple photos at once. Uploaded photos stay hidden in queue
-            until Admin approves.</p>
+          <h2 class="font-serif text-xl font-medium text-ink sm:text-2xl">Upload to Archive</h2>
+          <p class="mt-0.5 text-xs text-muted">All uploads enter the private Queue first until Admin approves.</p>
         </div>
         <button id="closeUploadBtn" type="button"
           class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
       </div>
 
+      <!-- Target Toggle: Photo Gallery (Default) vs Files -->
+      <div class="flex gap-2 border-b border-line bg-canvas/50 px-5 py-3 sm:px-6">
+        <button id="uploadModePhotoBtn" type="button"
+          class="flex-1 rounded-full bg-accent py-2 text-xs font-semibold text-white shadow-sm transition sm:text-sm">Photo
+          Gallery</button>
+        <button id="uploadModeFileBtn" type="button"
+          class="flex-1 rounded-full border border-line bg-surface py-2 text-xs font-medium text-muted transition hover:text-ink sm:text-sm">Files
+          (PDF, PPTX, XLSX...)</button>
+      </div>
+
+      <!-- Photo Upload Form -->
       <form id="uploadForm" class="flex flex-1 flex-col overflow-y-auto p-5 sm:p-6">
         <label for="fileInput"
           class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-4 text-center transition hover:border-accent/50 hover:bg-accentSoft/40 sm:p-5">
           <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
           <p class="text-sm font-medium text-ink">Tap to select multiple photos together</p>
-          <p class="mt-0.5 text-xs text-muted">Lightly optimized (max 1920px, high quality) — small photos are sent
+          <p class="mt-0.5 text-xs text-muted">Lightly optimized (max 1920px, high quality) — small photos sent
             untouched</p>
         </label>
 
@@ -344,7 +419,31 @@
               class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
             <button id="submitUploadBtn" type="submit"
               class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload
-              to Queue</button>
+              Photos to Queue</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Document Files Upload Form -->
+      <form id="docUploadForm" class="hidden flex-1 flex-col overflow-y-auto p-5 sm:p-6">
+        <label for="docFileInput"
+          class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-5 text-center transition hover:border-accent/50 hover:bg-accentSoft/40">
+          <input id="docFileInput" type="file" accept=".pdf,.ppt,.pptx,.xls,.xlsx,.doc,.docx,.csv,.zip,.kml,.kmz,.txt"
+            multiple class="sr-only" />
+          <p class="text-sm font-medium text-ink">Tap to select documents (PDF, PPTX, XLSX, DOCX...)</p>
+          <p class="mt-0.5 text-xs text-muted">Up to 3 files at a time (max 15 MB per file via web upload)</p>
+        </label>
+
+        <div id="selectedDocsList" class="mt-4 space-y-2.5"></div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <span id="selectedDocsCount" class="text-xs font-medium text-muted">0 files selected</span>
+          <div class="flex items-center gap-2">
+            <button id="cancelDocUploadBtn" type="button"
+              class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
+            <button id="submitDocUploadBtn" type="submit"
+              class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload
+              Files to Queue</button>
           </div>
         </div>
       </form>
@@ -358,33 +457,42 @@
   <script>
     // =========================================================================
     // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
-    // It must start with https://script.google.com/ and end with /exec
     // =========================================================================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzH9Dfe2mBpH21fJ_R_WP1GSVtTffbWkvlYQvVzIYeiB60Anze1M3CKIcDD979Fx5EEtQ/exec';
+    const KML_FILE_PATH = 'laikera_eb.kml';
 
-    // ---- Upload tuning -----------------------------------------------------
-    const MAX_PHOTOS = 20;                 // hard cap per upload session
-    const CHUNK_SIZE = 6;                  // photos per request to Google
-    const MAX_CHUNK_CHARS = 4.5 * 1024 * 1024;  // ~4.5 MB of base64 per request
-    const UPLOAD_RETRIES = 4;                  // attempts per chunk
-
-    // ---- Light compression (keeps photos crisp) ----------------------------
-    const MAX_IMAGE_DIMENSION = 1920; // was 1280
-    const JPEG_QUALITY = 0.92; // was 0.80
-    const SKIP_RECOMPRESS_UNDER_KB = 700;  // send original bytes if already small
+    // ---- Upload tuning (preserved from your working setup) -----------------
+    const MAX_PHOTOS = 20;
+    const CHUNK_SIZE = 6;
+    const MAX_CHUNK_CHARS = 4.5 * 1024 * 1024;
+    const UPLOAD_RETRIES = 4;
+    const MAX_IMAGE_DIMENSION = 1920;
+    const JPEG_QUALITY = 0.92;
+    const SKIP_RECOMPRESS_UNDER_KB = 700;
+    const MAX_DOC_SIZE_MB = 15;
 
     let approvedPhotos = [];
-    let pendingPhotos = [];
+    let publishedFiles = [];
+    let pendingItems = [];
     let likedIds = new Set();
-    let activeTab = 'approved';
+    let activeSection = 'approved'; // 'approved' | 'pending' | 'maps' | 'files'
     let searchQuery = '';
     let sortBy = 'newest';
-    let viewMode = 'grid';
+    let viewMode = 'grid'; // 'grid' | 'timeline'
     let currentLightboxIndex = -1;
     let stagedUploads = [];
+    let stagedDocs = [];
     let adminPinUnlocked = '';
+    let pinModalIntent = { mode: 'unlock', id: '', label: '' };
     let toastTimer = null;
     let isUploading = false;
+
+    // Map state
+    let ebMap = null;
+    let mapLoaded = false;
+    let mapBounds = null;
+    let mapLayers = {};
+    let ebFeatures = []; // { name, desc, layer }
 
     try {
       const saved = JSON.parse(localStorage.getItem('census_p2_live_likes') || '[]');
@@ -408,7 +516,13 @@
       return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-    function showToast(msg, ms = 3000) {
+    function formatSize(kb) {
+      const n = Number(kb) || 0;
+      if (n >= 1024) return (n / 1024).toFixed(1) + ' MB';
+      return n + ' KB';
+    }
+
+    function showToast(msg, ms = 3200) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-4');
@@ -440,66 +554,166 @@
     async function api(url, opts) {
       let res;
       try { res = await fetch(url, opts); }
-      catch (err) {
-        throw new Error('Cannot reach Apps Script. In Deploy > Manage deployments set "Who has access" to Anyone, use the /exec URL, and check your internet.');
+      catch (_) {
+        throw new Error('Cannot reach Apps Script. Check deployment access ("Anyone") and your internet.');
       }
       const text = await res.text();
       try { return JSON.parse(text); }
       catch (_) {
         if (/accounts\.google\.com|ServiceLogin|Sign in/i.test(text)) {
-          throw new Error('Apps Script is asking for a Google login. Redeploy with "Who has access: Anyone".');
+          throw new Error('Apps Script requires login. Redeploy with "Who has access: Anyone".');
         }
-        throw new Error('Apps Script returned an error page, not data. Open your /exec URL in a browser to read the message.');
+        throw new Error('Apps Script returned an unexpected response.');
       }
     }
 
-    async function loadPhotos(force) {
+    async function loadArchive(force) {
       if (!isConfigured()) {
         document.getElementById('configWarning').classList.remove('hidden');
         document.getElementById('resultCount').textContent = 'Waiting for Apps Script URL configuration';
-        renderStatsAndTabs();
-        renderGallery();
+        renderNavigation();
+        renderActiveSection();
         return;
       }
       document.getElementById('resultCount').textContent = 'Syncing with Google Drive...';
       try {
-        const data = await api(APPS_SCRIPT_URL + (force === true ? '?sync=1' : '?t=' + Date.now()));
+        const data = await api(APPS_SCRIPT_URL + (force === true ? '?sync=1&t=' + Date.now() : '?t=' + Date.now()));
         if (!data.ok) throw new Error(data.error || 'Apps Script reported an error.');
         hideError();
         approvedPhotos = Array.isArray(data.approved) ? data.approved : [];
+        publishedFiles = Array.isArray(data.files) ? data.files : [];
         if (!adminPinUnlocked) {
-          pendingPhotos = Array.isArray(data.pending) ? data.pending : [];
+          pendingItems = Array.isArray(data.pending) ? data.pending : [];
         } else {
           await fetchUnlockedQueue(adminPinUnlocked);
         }
-        renderStatsAndTabs();
-        renderGallery();
+        renderNavigation();
+        renderActiveSection();
       } catch (err) {
         showError(err.message);
-        document.getElementById('resultCount').textContent = 'Could not load gallery';
+        document.getElementById('resultCount').textContent = 'Could not load archive';
       }
     }
 
     async function fetchUnlockedQueue(pin) {
-      const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now(), {
+      const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now(), {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'getQueue', pin })
       });
-      const data = await res.json();
       if (data.ok && Array.isArray(data.pending)) {
-        pendingPhotos = data.pending;
+        pendingItems = data.pending;
         return true;
       }
       return false;
     }
 
-    function getFilteredList() {
+    function setActiveSection(sec) {
+      activeSection = sec;
+      renderNavigation();
+      renderActiveSection();
+      document.getElementById('archive').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderNavigation() {
+      document.getElementById('statPublished').textContent = approvedPhotos.length;
+      document.getElementById('statPending').textContent = pendingItems.length;
+      document.getElementById('statFiles').textContent = publishedFiles.length;
+      document.getElementById('headerPendingBadge').textContent = pendingItems.length;
+
+      const cards = [
+        ['cardPublished', 'approved', 'border-accent ring-2 ring-accent/15'],
+        ['cardPending', 'pending', 'border-ochre ring-2 ring-ochre/15'],
+        ['cardMaps', 'maps', 'border-emerald-700 ring-2 ring-emerald-700/15'],
+        ['cardFiles', 'files', 'border-accent ring-2 ring-accent/15']
+      ];
+      cards.forEach(([id, key, activeCls]) => {
+        const el = document.getElementById(id);
+        el.className = activeSection === key
+          ? `nav-card rounded-2xl border-2 bg-surface px-4 py-3.5 text-left shadow-md sm:px-5 ${activeCls}`
+          : 'nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ink/30 sm:px-5';
+      });
+
+      // Grid vs Timeline button visual state
+      const gridBtn = document.getElementById('gridViewBtn');
+      const tlBtn = document.getElementById('timelineViewBtn');
+      if (viewMode === 'grid') {
+        gridBtn.className = 'inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition';
+        tlBtn.className = 'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted transition hover:text-ink';
+      } else {
+        tlBtn.className = 'inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition';
+        gridBtn.className = 'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted transition hover:text-ink';
+      }
+    }
+
+    function renderActiveSection() {
+      const toolbar = document.getElementById('galleryToolbar');
+      const viewWrap = document.getElementById('viewModeWrap');
+      const queueBanner = document.getElementById('queueInfoBanner');
+      const metaStrip = document.getElementById('metaStrip');
+      const gallery = document.getElementById('galleryContainer');
+      const mapsSec = document.getElementById('mapsSection');
+      const empty = document.getElementById('emptyState');
+
+      if (activeSection === 'maps') {
+        toolbar.classList.add('hidden');
+        queueBanner.classList.add('hidden');
+        metaStrip.classList.add('hidden');
+        gallery.innerHTML = '';
+        empty.classList.add('hidden');
+        mapsSec.classList.remove('hidden');
+        initMapIfNeeded();
+        return;
+      }
+
+      mapsSec.classList.add('hidden');
+      toolbar.classList.remove('hidden');
+      metaStrip.classList.remove('hidden');
+
+      if (activeSection === 'files') {
+        viewWrap.classList.add('hidden');
+        queueBanner.classList.add('hidden');
+        document.getElementById('searchInput').placeholder = 'Search file name or type (PDF, PPTX, XLSX)...';
+        document.getElementById('helperHint').textContent = 'Tap Open or Download • Delete requires Admin PIN';
+        renderFilesList();
+        return;
+      }
+
+      viewWrap.classList.remove('hidden');
+      document.getElementById('searchInput').placeholder = 'Search note or date...';
+
+      if (activeSection === 'pending') {
+        queueBanner.classList.remove('hidden');
+        queueBanner.classList.add('flex');
+        const statusText = document.getElementById('adminStatusText');
+        const unlockBtn = document.getElementById('openPinModalBtn');
+        const lockBtn = document.getElementById('lockAdminBtn');
+        if (adminPinUnlocked) {
+          statusText.innerHTML = '<span class="font-semibold text-emerald-700">Admin Unlocked:</span> Inspect photos &amp; files below, then click <strong>Publish</strong> to make them live.';
+          unlockBtn.classList.add('hidden');
+          lockBtn.classList.remove('hidden');
+          document.getElementById('helperHint').textContent = 'Click Publish to move items to Published Photos or Files';
+        } else {
+          statusText.innerHTML = '<span class="font-semibold text-ochre">Queue Protected:</span> Pending photos &amp; files are hidden from visitors. Enter Admin PIN to inspect clearly and publish.';
+          unlockBtn.classList.remove('hidden');
+          lockBtn.classList.add('hidden');
+          document.getElementById('helperHint').textContent = 'Enter Admin PIN to reveal queued photos & files';
+        }
+      } else {
+        queueBanner.classList.add('hidden');
+        queueBanner.classList.remove('flex');
+        document.getElementById('helperHint').textContent = 'Tap any photo to view full size, download, or delete (Admin PIN)';
+      }
+
+      renderGallery();
+    }
+
+    function getFilteredItems() {
       const q = searchQuery.trim().toLowerCase();
-      let list = activeTab === 'approved' ? [...approvedPhotos] : [...pendingPhotos];
-      if (q && !(activeTab === 'pending' && !adminPinUnlocked)) {
+      let list = activeSection === 'approved' ? [...approvedPhotos] : [...pendingItems];
+      if (q && !(activeSection === 'pending' && !adminPinUnlocked)) {
         list = list.filter(p =>
-          (p.note || '').toLowerCase().includes(q) ||
+          (p.note || p.fileName || '').toLowerCase().includes(q) ||
           formatDate(p.date).toLowerCase().includes(q) ||
           (p.date || '').includes(q)
         );
@@ -512,56 +726,33 @@
       return list;
     }
 
-    function renderStatsAndTabs() {
-      const pubCount = approvedPhotos.length;
-      const penCount = pendingPhotos.length;
-      const likesTotal = approvedPhotos.reduce((sum, p) => sum + (Number(p.likes) || 0), 0);
-
-      document.getElementById('statPublished').textContent = pubCount;
-      document.getElementById('statPending').textContent = penCount;
-      document.getElementById('statTotal').textContent = pubCount + penCount;
-      document.getElementById('statLikes').textContent = likesTotal;
-      document.getElementById('headerPendingBadge').textContent = penCount;
-
-      document.getElementById('tabPublishedCount').textContent = pubCount;
-      document.getElementById('tabPendingCount').textContent = penCount;
-
-      document.getElementById('tabPublished').className = activeTab === 'approved'
-        ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition sm:px-4 sm:text-sm'
-        : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-muted transition hover:bg-accentSoft hover:text-accent sm:px-4 sm:text-sm';
-
-      document.getElementById('tabPending').className = activeTab === 'pending'
-        ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ochre px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition sm:px-4 sm:text-sm'
-        : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ochreSoft hover:text-ochre sm:px-4 sm:text-sm';
-
-      const banner = document.getElementById('queueInfoBanner');
-      if (activeTab === 'pending') {
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-      } else {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }
-
-      const statusText = document.getElementById('adminStatusText');
-      const unlockBtn = document.getElementById('openPinModalBtn');
-      const lockBtn = document.getElementById('lockAdminBtn');
-      if (activeTab === 'pending' && adminPinUnlocked) {
-        statusText.innerHTML = '<span class="font-semibold text-emerald-700">Admin Unlocked:</span> Inspect photos clearly below, then click <strong>Publish</strong> to make them live for everyone.';
-        unlockBtn.classList.add('hidden');
-        lockBtn.classList.remove('hidden');
-      } else {
-        statusText.innerHTML = '<span class="font-semibold text-ochre">Queue Protected:</span> Pending photos are hidden from visitors. Enter Admin PIN to inspect clearly and publish.';
-        unlockBtn.classList.remove('hidden');
-        lockBtn.classList.add('hidden');
-      }
+    function fileExtBadge(ext) {
+      const e = String(ext || 'FILE').toUpperCase();
+      if (e === 'PDF') return 'bg-red-50 text-red-700 border-red-200';
+      if (e === 'PPT' || e === 'PPTX') return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (e === 'XLS' || e === 'XLSX' || e === 'CSV') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (e === 'DOC' || e === 'DOCX') return 'bg-blue-50 text-blue-700 border-blue-200';
+      return 'bg-accentSoft text-accent border-line';
     }
 
-    function renderGallery() {
-      const list = getFilteredList();
+    function renderFilesList() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = [...publishedFiles];
+      if (q) {
+        list = list.filter(f =>
+          (f.fileName || '').toLowerCase().includes(q) ||
+          (f.ext || '').toLowerCase().includes(q) ||
+          formatDate(f.date).toLowerCase().includes(q)
+        );
+      }
+      list.sort((a, b) => {
+        if (sortBy === 'oldest') return (a.date + a.time).localeCompare(b.date + b.time);
+        return (b.date + b.time).localeCompare(a.date + a.time);
+      });
+
       const container = document.getElementById('galleryContainer');
       const empty = document.getElementById('emptyState');
-      document.getElementById('resultCount').textContent = `Showing ${list.length} ${list.length === 1 ? 'photo' : 'photos'}`;
+      document.getElementById('resultCount').textContent = `Showing ${list.length} ${list.length === 1 ? 'file' : 'files'}`;
 
       if (!list.length) {
         container.innerHTML = '';
@@ -570,68 +761,187 @@
       }
       empty.classList.add('hidden');
 
-      const isQueueLocked = activeTab === 'pending' && !adminPinUnlocked;
-
-      container.innerHTML = `<div class="${viewMode === 'grid' ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5' : 'space-y-4'}">
-        ${list.map((p, idx) => {
-        if (isQueueLocked) {
-          return `
-            <article data-unlock-trigger="true" class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-ochre/35 bg-surface shadow-sm transition hover:shadow-md">
-              <div class="relative flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 p-5 text-center">
-                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25">
-                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </div>
-                <p class="mt-2.5 text-xs font-semibold uppercase tracking-wider text-white">Pending Admin Approval</p>
-                <p class="mt-1 text-[11px] text-white/75">Tap to enter Admin PIN &amp; view</p>
+      container.innerHTML = `<div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        ${list.map(f => `
+          <article class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:border-accent/40 hover:shadow-md">
+            <div class="flex min-w-0 items-center gap-3.5">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border text-xs font-bold ${fileExtBadge(f.ext)}">
+                ${escapeHtml(f.ext)}
               </div>
-              <div class="flex items-center justify-between p-3.5 text-xs text-muted">
-                <span>Uploaded ${formatDate(p.date)} • ${escapeHtml(p.time)}</span>
-                <span class="rounded-full bg-ochreSoft px-2.5 py-0.5 text-[11px] font-semibold text-ochre">Locked</span>
+              <div class="min-w-0">
+                <a href="${f.viewUrl}" target="_blank" rel="noopener" class="block truncate text-sm font-semibold text-ink hover:text-accent hover:underline">${escapeHtml(f.fileName)}</a>
+                <p class="mt-0.5 text-xs text-muted">${formatSize(f.sizeKB)} • ${formatDate(f.date)} • ${escapeHtml(f.time)}</p>
               </div>
-            </article>`;
-        }
-
-        const isLiked = likedIds.has(p.id);
-        const isPending = p.status === 'pending';
-        return `
-          <article class="photo-card group flex flex-col overflow-hidden rounded-2xl border ${isPending ? 'border-ochre/40' : 'border-line'} bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div class="relative cursor-pointer overflow-hidden bg-canvas aspect-[4/3]" data-open-idx="${idx}">
-              <img src="${p.src}" loading="lazy" alt="${escapeHtml(p.note)}" onerror="if(!this.dataset.f&&'${escapeHtml(p.fileId)}'){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=${escapeHtml(p.fileId)}&amp;sz=w1000'}" class="card-img h-full w-full object-cover" />
-              ${isPending ? `<span class="absolute left-3 top-3 rounded-full bg-ochre px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">Ready to Review</span>` : ''}
             </div>
-            <div class="p-3.5">
-              <p class="cursor-pointer truncate text-sm font-medium text-ink" data-open-idx="${idx}">${escapeHtml(p.note)}</p>
-              <div class="mt-2.5 flex items-center justify-between text-xs text-muted">
-                <span class="truncate pr-2">${formatDate(p.date)} • ${escapeHtml(p.time)}</span>
-                <div class="flex shrink-0 items-center gap-1.5">
-                  ${!isPending ? `
-                  <button type="button" data-like-id="${p.id}" class="inline-flex items-center gap-1 rounded-full px-2 py-1 transition ${isLiked ? 'bg-rose-50 text-rose-600 font-semibold' : 'hover:bg-canvas hover:text-rose-600'}">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                    <span>${p.likes}</span>
-                  </button>` : ''}
-                  <a href="${p.downloadUrl}" target="_blank" rel="noopener" class="rounded-full p-1.5 hover:bg-accentSoft hover:text-accent transition" title="Download Original">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  </a>
-                </div>
-              </div>
-              ${isPending ? `
-              <div class="mt-3 flex gap-2 border-t border-line/70 pt-2.5">
-                <button type="button" data-approve-id="${p.id}" class="flex-1 rounded-full bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">Publish</button>
-                <button type="button" data-reject-id="${p.id}" class="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted hover:text-red-600">Reject</button>
-              </div>` : ''}
+            <div class="flex shrink-0 items-center gap-1.5">
+              <a href="${f.viewUrl}" target="_blank" rel="noopener" class="rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink hover:border-accent hover:text-accent">Open</a>
+              <a href="${f.downloadUrl}" target="_blank" rel="noopener" class="rounded-full bg-accentSoft px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/15">Download</a>
+              <button type="button" data-delete-id="${f.id}" data-delete-label="${escapeHtml(f.fileName)}" class="rounded-full p-1.5 text-muted hover:bg-red-50 hover:text-red-600 transition" title="Delete File (Admin PIN)" aria-label="Delete file">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
             </div>
-          </article>`;
-      }).join('')}
+          </article>
+        `).join('')}
       </div>`;
 
-      container.querySelectorAll('[data-unlock-trigger]').forEach(el => el.addEventListener('click', openPinModal));
+      container.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => requestDelete(btn.dataset.deleteId, btn.dataset.deleteLabel));
+      });
+    }
+
+    function renderCardHtml(p, idx, isQueueLocked) {
+      if (isQueueLocked) {
+        const isFile = p.type === 'file';
+        return `
+        <article data-unlock-trigger="true" class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-ochre/35 bg-surface shadow-sm transition hover:shadow-md">
+          <div class="relative flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 p-5 text-center">
+            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <p class="mt-2.5 text-xs font-semibold uppercase tracking-wider text-white">${isFile ? 'Pending File Approval' : 'Pending Photo Approval'}</p>
+            <p class="mt-1 text-[11px] text-white/75">Tap to enter Admin PIN &amp; view</p>
+          </div>
+          <div class="flex items-center justify-between p-3.5 text-xs text-muted">
+            <span>Uploaded ${formatDate(p.date)} • ${escapeHtml(p.time)}</span>
+            <span class="rounded-full bg-ochreSoft px-2.5 py-0.5 text-[11px] font-semibold text-ochre">Locked</span>
+          </div>
+        </article>`;
+      }
+
+      if (p.type === 'file') {
+        return `
+        <article class="flex flex-col justify-between overflow-hidden rounded-2xl border border-ochre/40 bg-surface p-4 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-lg border px-2.5 py-1 text-xs font-bold ${fileExtBadge(p.ext)}">${escapeHtml(p.ext)}</span>
+              <span class="rounded-full bg-ochreSoft px-2.5 py-0.5 text-[10px] font-semibold uppercase text-ochre">File in Queue</span>
+            </div>
+            <a href="${p.viewUrl}" target="_blank" rel="noopener" class="mt-3 block truncate font-serif text-lg font-medium text-ink hover:text-accent hover:underline">${escapeHtml(p.fileName)}</a>
+            <p class="mt-1 text-xs text-muted">${formatSize(p.sizeKB)} • ${formatDate(p.date)} • ${escapeHtml(p.time)}</p>
+          </div>
+          <div class="mt-4 flex gap-2 border-t border-line/70 pt-3">
+            <a href="${p.viewUrl}" target="_blank" rel="noopener" class="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-accent">Inspect</a>
+            <button type="button" data-approve-id="${p.id}" class="flex-1 rounded-full bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">Publish</button>
+            <button type="button" data-reject-id="${p.id}" class="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted hover:text-red-600">Reject</button>
+          </div>
+        </article>`;
+      }
+
+      const isLiked = likedIds.has(p.id);
+      const isPending = p.status === 'pending';
+      return `
+      <article class="photo-card group flex flex-col overflow-hidden rounded-2xl border ${isPending ? 'border-ochre/40' : 'border-line'} bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="relative cursor-pointer overflow-hidden bg-canvas aspect-[4/3]" data-open-idx="${idx}">
+          <img src="${p.src}" loading="lazy" alt="${escapeHtml(p.note)}" onerror="if(!this.dataset.f&&'${escapeHtml(p.fileId)}'){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=${escapeHtml(p.fileId)}&amp;sz=w1000'}" class="card-img h-full w-full object-cover" />
+          ${isPending ? `<span class="absolute left-3 top-3 rounded-full bg-ochre px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">Ready to Review</span>` : ''}
+        </div>
+        <div class="p-3.5">
+          <p class="cursor-pointer truncate text-sm font-medium text-ink" data-open-idx="${idx}">${escapeHtml(p.note)}</p>
+          <div class="mt-2.5 flex items-center justify-between text-xs text-muted">
+            <span class="truncate pr-2">${formatDate(p.date)} • ${escapeHtml(p.time)}</span>
+            <div class="flex shrink-0 items-center gap-1">
+              ${!isPending ? `
+              <button type="button" data-like-id="${p.id}" class="inline-flex items-center gap-1 rounded-full px-2 py-1 transition ${isLiked ? 'bg-rose-50 text-rose-600 font-semibold' : 'hover:bg-canvas hover:text-rose-600'}" title="Like">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <span>${p.likes}</span>
+              </button>` : ''}
+              <a href="${p.downloadUrl}" target="_blank" rel="noopener" class="rounded-full p-1.5 hover:bg-accentSoft hover:text-accent transition" title="Download Original">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </a>
+              ${!isPending ? `
+              <button type="button" data-delete-id="${p.id}" data-delete-label="${escapeHtml(p.note)}" class="rounded-full p-1.5 text-muted hover:bg-red-50 hover:text-red-600 transition" title="Delete Photo (Admin PIN)" aria-label="Delete photo">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>` : ''}
+            </div>
+          </div>
+          ${isPending ? `
+          <div class="mt-3 flex gap-2 border-t border-line/70 pt-2.5">
+            <button type="button" data-approve-id="${p.id}" class="flex-1 rounded-full bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">Publish</button>
+            <button type="button" data-reject-id="${p.id}" class="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted hover:text-red-600">Reject</button>
+          </div>` : ''}
+        </div>
+      </article>`;
+    }
+
+    function renderGallery() {
+      const list = getFilteredItems();
+      const container = document.getElementById('galleryContainer');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('resultCount').textContent = `Showing ${list.length} ${list.length === 1 ? 'item' : 'items'}`;
+
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const isQueueLocked = activeSection === 'pending' && !adminPinUnlocked;
+
+      if (viewMode === 'grid') {
+        container.innerHTML = `<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+          ${list.map((p, idx) => renderCardHtml(p, idx, isQueueLocked)).join('')}
+        </div>`;
+      } else {
+        // Grouped Timeline Mode: Vertical date rail on left (Newest -> Oldest), photos on right
+        const groups = [];
+        const byDate = new Map();
+        list.forEach((item, idx) => {
+          const key = item.date || 'Undated';
+          if (!byDate.has(key)) {
+            const g = { date: key, entries: [] };
+            byDate.set(key, g);
+            groups.push(g);
+          }
+          byDate.get(key).entries.push({ item, idx });
+        });
+
+        container.innerHTML = `<div class="relative space-y-8 before:absolute before:bottom-4 before:left-3 before:top-3 before:w-0.5 before:bg-line sm:before:left-36">
+          ${groups.map(g => `
+            <div class="relative flex flex-col gap-3 pl-9 sm:flex-row sm:items-start sm:gap-8 sm:pl-0">
+              <div class="shrink-0 sm:w-32 sm:pt-2 sm:text-right">
+                <p class="text-sm font-semibold text-accent">${formatDate(g.date) || 'Undated'}</p>
+                <p class="text-[11px] text-muted">${g.entries.length} ${g.entries.length === 1 ? 'item' : 'items'}</p>
+              </div>
+              <span class="absolute left-[7px] top-2 h-3 w-3 rounded-full border-2 border-canvas bg-ochre ring-2 ring-ochre/20 sm:left-[139px] sm:top-3"></span>
+              <div class="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+                ${g.entries.map(({ item, idx }) => renderCardHtml(item, idx, isQueueLocked)).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      container.querySelectorAll('[data-unlock-trigger]').forEach(el => el.addEventListener('click', () => openPinModal('unlock')));
       container.querySelectorAll('[data-open-idx]').forEach(el => el.addEventListener('click', () => openLightbox(Number(el.dataset.openIdx))));
       container.querySelectorAll('[data-like-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendLike(btn.dataset.likeId); }));
       container.querySelectorAll('[data-approve-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendModeration(btn.dataset.approveId, 'approve'); }));
       container.querySelectorAll('[data-reject-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendModeration(btn.dataset.rejectId, 'reject'); }));
+      container.querySelectorAll('[data-delete-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); requestDelete(btn.dataset.deleteId, btn.dataset.deleteLabel); }));
     }
 
-    function openPinModal() {
+    // ---- PIN Modal (Unlock Queue OR Delete Item) ---------------------------
+    function openPinModal(mode, id = '', label = '') {
+      pinModalIntent = { mode, id, label };
+      const kicker = document.getElementById('pinModalKicker');
+      const title = document.getElementById('pinModalTitle');
+      const sub = document.getElementById('pinModalSub');
+      const btn = document.getElementById('verifyPinBtn');
+
+      if (mode === 'delete') {
+        kicker.textContent = 'Admin Confirmation';
+        title.textContent = 'Delete Item';
+        sub.textContent = `Enter Admin PIN to permanently delete "${label || 'this item'}" from the archive and Google Drive.`;
+        btn.textContent = 'Delete Now';
+        btn.className = 'flex-1 rounded-full bg-red-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700';
+      } else {
+        kicker.textContent = 'Admin Access Only';
+        title.textContent = 'Unlock Queue';
+        sub.textContent = 'Enter your Admin PIN to reveal private queue photos & files and publish them live.';
+        btn.textContent = 'Unlock & View';
+        btn.className = 'flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90';
+      }
+
       document.getElementById('pinField').value = '';
       document.getElementById('pinErrorMsg').classList.add('hidden');
       document.getElementById('pinModal').classList.remove('hidden');
@@ -642,6 +952,10 @@
     function closePinModal() {
       document.getElementById('pinModal').classList.add('hidden');
       document.getElementById('pinModal').classList.remove('flex');
+    }
+
+    function requestDelete(id, label) {
+      openPinModal('delete', id, label);
     }
 
     document.getElementById('pinForm').addEventListener('submit', async e => {
@@ -655,30 +969,51 @@
         err.classList.remove('hidden');
         return;
       }
+
       btn.disabled = true;
-      btn.textContent = 'Unlocking...';
+      btn.textContent = pinModalIntent.mode === 'delete' ? 'Deleting...' : 'Unlocking...';
       err.classList.add('hidden');
+
       try {
-        const ok = await fetchUnlockedQueue(entered);
-        if (ok) {
-          adminPinUnlocked = entered;
-          closePinModal();
-          renderStatsAndTabs();
-          renderGallery();
-          showToast('Queue unlocked! Review photos and click Publish.');
+        if (pinModalIntent.mode === 'delete') {
+          const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'delete', id: pinModalIntent.id, pin: entered })
+          });
+          if (data.ok) {
+            adminPinUnlocked = entered;
+            closePinModal();
+            if (currentLightboxIndex >= 0) closeLightbox();
+            showToast(data.message || 'Deleted.');
+            await loadArchive();
+          } else {
+            err.textContent = data.error || 'Incorrect Admin PIN.';
+            err.classList.remove('hidden');
+          }
         } else {
-          err.textContent = 'Incorrect Admin PIN.';
-          err.classList.remove('hidden');
+          const ok = await fetchUnlockedQueue(entered);
+          if (ok) {
+            adminPinUnlocked = entered;
+            closePinModal();
+            renderNavigation();
+            renderActiveSection();
+            showToast('Queue unlocked! Review items and click Publish.');
+          } else {
+            err.textContent = 'Incorrect Admin PIN.';
+            err.classList.remove('hidden');
+          }
         }
-      } catch (_) {
-        err.textContent = 'Could not reach server.';
+      } catch (ex) {
+        err.textContent = ex.message || 'Server error.';
         err.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Unlock & View';
+        btn.textContent = pinModalIntent.mode === 'delete' ? 'Delete Now' : 'Unlock & View';
       }
     });
 
+    // ---- Likes & Moderation ------------------------------------------------
     async function sendLike(id) {
       if (likedIds.has(id)) { showToast('You already liked this photo.'); return; }
       const item = approvedPhotos.find(x => x.id === id);
@@ -686,7 +1021,6 @@
       likedIds.add(id);
       item.likes = (Number(item.likes) || 0) + 1;
       saveLikes();
-      renderStatsAndTabs();
       renderGallery();
       if (currentLightboxIndex >= 0) openLightbox(currentLightboxIndex);
       if (!isConfigured()) return;
@@ -700,31 +1034,31 @@
     }
 
     async function sendModeration(id, action) {
-      if (!adminPinUnlocked) { openPinModal(); return; }
-      showToast(action === 'approve' ? 'Publishing live...' : 'Removing photo...');
+      if (!adminPinUnlocked) { openPinModal('unlock'); return; }
+      showToast(action === 'approve' ? 'Publishing live...' : 'Removing item...');
       try {
-        const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now(), {
+        const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, id, pin: adminPinUnlocked })
         });
-        const data = await res.json();
         if (data.ok) {
           if (currentLightboxIndex >= 0) closeLightbox();
-          showToast(action === 'approve' ? 'Published! Live on gallery now.' : 'Photo removed.');
-          await loadPhotos();
+          showToast(data.message || 'Done!');
+          await loadArchive();
         } else {
           showToast(data.error || 'Failed.');
         }
-      } catch (_) {
-        showToast('Network error.');
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
+    // ---- Lightbox ----------------------------------------------------------
     function openLightbox(idx) {
-      if (activeTab === 'pending' && !adminPinUnlocked) { openPinModal(); return; }
-      const list = getFilteredList();
-      if (!list.length) return;
+      if (activeSection === 'pending' && !adminPinUnlocked) { openPinModal('unlock'); return; }
+      const list = getFilteredItems();
+      if (!list.length || !list[idx] || list[idx].type === 'file') return;
       currentLightboxIndex = (idx + list.length) % list.length;
       const p = list[currentLightboxIndex];
       document.getElementById('lbImage').src = p.src;
@@ -734,16 +1068,20 @@
       const badge = document.getElementById('lbStatusBadge');
       const pubBtn = document.getElementById('lbPublishBtn');
       const likeBtn = document.getElementById('lbLikeBtn');
+      const delBtn = document.getElementById('lbDeleteBtn');
+
       if (p.status === 'pending') {
         badge.textContent = 'Pending Review';
         badge.className = 'inline-flex rounded-full bg-ochreSoft px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ochre';
         pubBtn.classList.remove('hidden'); pubBtn.classList.add('flex');
         likeBtn.classList.add('hidden');
+        delBtn.classList.add('hidden');
       } else {
         badge.textContent = 'Published';
         badge.className = 'inline-flex rounded-full bg-accentSoft px-2.5 py-0.5 text-[11px] font-semibold uppercase text-accent';
         pubBtn.classList.add('hidden'); pubBtn.classList.remove('flex');
         likeBtn.classList.remove('hidden');
+        delBtn.classList.remove('hidden');
         document.getElementById('lbLikeText').textContent = `${likedIds.has(p.id) ? '♥ Liked' : '♥ Like'} (${p.likes})`;
       }
       document.getElementById('lightboxModal').classList.remove('hidden');
@@ -756,63 +1094,173 @@
       currentLightboxIndex = -1;
     }
 
-    // ------------------------------------------------------------------------
-    // LIGHT-TOUCH COMPRESSION
-    // - Up to 1920px and 0.92 JPEG quality (was 1280px / 0.80)
-    // - Photos already small are sent as ORIGINAL bytes (no re-encode)
-    // ------------------------------------------------------------------------
+    // ---- Interactive Satellite Map + KML Parser (laikera_eb.kml) -----------
+    function parseKmlCoords(text) {
+      return String(text || '').trim().split(/\s+/).map(pair => {
+        const parts = pair.split(',').map(Number);
+        if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+          return [parts[1], parts[0]]; // [lat, lng]
+        }
+        return null;
+      }).filter(Boolean);
+    }
+
+    function extractEbShortLabel(name) {
+      const m = String(name || '').match(/EB\s*([0-9A-Za-z-]+)/i);
+      if (m) return m[1];
+      return String(name || '').replace(/\s*\(.*\)$/, '').trim();
+    }
+
+    async function initMapIfNeeded() {
+      if (!ebMap) {
+        ebMap = L.map('ebMap', { zoomControl: true }).setView([21.92, 84.15], 12);
+        mapLayers.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19, attribution: 'Tiles © Esri'
+        });
+        mapLayers.labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        });
+        mapLayers.sat.addTo(ebMap);
+        mapLayers.labels.addTo(ebMap);
+        const syncZoomLabelSize = () => {
+          const el = document.getElementById('ebMap');
+          if (el) el.classList.toggle('eb-map-zoomed', ebMap.getZoom() >= 14);
+        };
+        ebMap.on('zoomend', syncZoomLabelSize);
+        syncZoomLabelSize();
+      } else {
+        setTimeout(() => ebMap.invalidateSize(), 80);
+      }
+
+      if (mapLoaded) return;
+      mapLoaded = true;
+
+      try {
+        const res = await fetch(KML_FILE_PATH + '?t=' + Date.now());
+        if (!res.ok) throw new Error('Could not find ' + KML_FILE_PATH + ' in your GitHub repo.');
+        const xmlText = await res.text();
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const placemarks = Array.from(doc.getElementsByTagName('Placemark'));
+        const allBounds = L.latLngBounds([]);
+        let ebCount = 0;
+
+        placemarks.forEach(pm => {
+          const name = (pm.getElementsByTagName('name')[0]?.textContent || '').trim();
+          const desc = (pm.getElementsByTagName('description')[0]?.textContent || '').trim();
+          const polygons = Array.from(pm.getElementsByTagName('Polygon'));
+          if (!polygons.length) return;
+
+          const isChargeOuter = /charge\s+boundary/i.test(name);
+          const rings = polygons.map(poly => {
+            const coordEl = poly.getElementsByTagName('coordinates')[0];
+            return coordEl ? parseKmlCoords(coordEl.textContent) : [];
+          }).filter(r => r.length >= 3);
+
+          if (!rings.length) return;
+
+          const baseStyle = isChargeOuter
+            ? { color: '#F59E0B', weight: 3, dashArray: '8 5', fillColor: '#F59E0B', fillOpacity: 0.04 }
+            : { color: '#38BDF8', weight: 1.8, fillColor: '#0EA5E9', fillOpacity: 0.16 };
+
+          const layer = L.polygon(rings, baseStyle).addTo(ebMap);
+          allBounds.extend(layer.getBounds());
+
+          const popupHtml = `<div style="min-width:210px;max-width:290px;">
+            <p style="font-weight:700;font-size:13px;color:#1E3A5F;margin:0 0 6px;">${escapeHtml(name)}</p>
+            <div style="font-size:12px;color:#334155;">${desc || 'No additional details.'}</div>
+          </div>`;
+          layer.bindPopup(popupHtml);
+
+          if (!isChargeOuter) {
+            ebCount++;
+            const ebLabel = extractEbShortLabel(name);
+            if (ebLabel) {
+              layer.bindTooltip(escapeHtml(ebLabel), {
+                permanent: true,
+                direction: 'center',
+                className: 'eb-label',
+                interactive: false
+              });
+            }
+            layer.on('mouseover', () => layer.setStyle({ weight: 3, color: '#FACC15', fillOpacity: 0.34 }));
+            layer.on('mouseout', () => layer.setStyle(baseStyle));
+            layer.on('click', () => {
+              layer.setStyle({ weight: 3, color: '#FACC15', fillOpacity: 0.34 });
+            });
+            ebFeatures.push({ name, desc, layer });
+          } else {
+            layer.bringToBack();
+          }
+        });
+
+        if (allBounds.isValid()) {
+          mapBounds = allBounds;
+          ebMap.fitBounds(allBounds, { padding: [20, 20] });
+        }
+      } catch (err) {
+      }
+    }
+
+    document.getElementById('mapSearchInput').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q || !ebFeatures.length) return;
+      const match = ebFeatures.find(f =>
+        f.name.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q)
+      );
+      if (match) {
+        ebMap.fitBounds(match.layer.getBounds(), { maxZoom: 16, padding: [40, 40] });
+        match.layer.openPopup();
+      }
+    });
+
+
+
+    // ---- Upload Modal Mode Toggle (Photo Gallery [Default] vs Files) -------
+    function setUploadMode(mode) {
+      const isPhoto = mode === 'photo';
+      document.getElementById('uploadForm').classList.toggle('hidden', !isPhoto);
+      document.getElementById('uploadForm').classList.toggle('flex', isPhoto);
+      document.getElementById('docUploadForm').classList.toggle('hidden', isPhoto);
+      document.getElementById('docUploadForm').classList.toggle('flex', !isPhoto);
+
+      document.getElementById('uploadModePhotoBtn').className = isPhoto
+        ? 'flex-1 rounded-full bg-accent py-2 text-xs font-semibold text-white shadow-sm transition sm:text-sm'
+        : 'flex-1 rounded-full border border-line bg-surface py-2 text-xs font-medium text-muted transition hover:text-ink sm:text-sm';
+      document.getElementById('uploadModeFileBtn').className = !isPhoto
+        ? 'flex-1 rounded-full bg-accent py-2 text-xs font-semibold text-white shadow-sm transition sm:text-sm'
+        : 'flex-1 rounded-full border border-line bg-surface py-2 text-xs font-medium text-muted transition hover:text-ink sm:text-sm';
+    }
+
+    // ---- Photo Compression & Chunked Upload (Preserved) --------------------
     function compressFile(file) {
       return new Promise((resolve, reject) => {
         const origKB = Math.max(1, Math.round(file.size / 1024));
         const reader = new FileReader();
-
         reader.onerror = () => reject(new Error('Could not read "' + file.name + '"'));
         reader.onload = ev => {
           const srcDataUrl = String(ev.target.result || '');
           const img = new Image();
-
-          img.onerror = () => reject(new Error('This browser cannot open "' + file.name + '" (unsupported format)'));
+          img.onerror = () => reject(new Error('Unsupported image format'));
           img.onload = () => {
             const w = img.naturalWidth || img.width;
             const h = img.naturalHeight || img.height;
             const longest = Math.max(w, h);
             const safeMime = /^data:image\/(jpeg|jpg|png|webp);/i.test(srcDataUrl);
-
             if (safeMime && longest <= MAX_IMAGE_DIMENSION && origKB <= SKIP_RECOMPRESS_UNDER_KB) {
-              resolve({
-                id: 'st_' + Math.random().toString(36).slice(2, 9),
-                dataUrl: srcDataUrl,
-                origKB: origKB,
-                compKB: origKB,
-                note: '',
-                name: file.name,
-                untouched: true
-              });
+              resolve({ id: 'st_' + Math.random().toString(36).slice(2, 9), dataUrl: srcDataUrl, origKB, compKB: origKB, note: '', name: file.name, untouched: true });
               return;
             }
-
             const scale = Math.min(1, MAX_IMAGE_DIMENSION / longest);
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(w * scale));
             canvas.height = Math.max(1, Math.round(h * scale));
-
             const ctx = canvas.getContext('2d');
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
             const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
             const compKB = Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024));
-
-            resolve({
-              id: 'st_' + Math.random().toString(36).slice(2, 9),
-              dataUrl: dataUrl,
-              origKB: origKB,
-              compKB: compKB,
-              note: '',
-              name: file.name,
-              untouched: false
-            });
+            resolve({ id: 'st_' + Math.random().toString(36).slice(2, 9), dataUrl, origKB, compKB, note: '', name: file.name, untouched: false });
           };
           img.src = srcDataUrl;
         };
@@ -822,27 +1270,18 @@
 
     function renderStagedFiles() {
       const listEl = document.getElementById('selectedFilesList');
-      const countEl = document.getElementById('selectedCountLabel');
-      countEl.textContent = isUploading
-        ? countEl.textContent
-        : `${stagedUploads.length} photo(s) selected`;
-
+      if (!isUploading) document.getElementById('selectedCountLabel').textContent = `${stagedUploads.length} photo(s) selected`;
       listEl.innerHTML = stagedUploads.map((item, idx) => `
         <div class="flex items-center gap-3 rounded-2xl border border-line bg-canvas/50 p-2.5">
           <img src="${item.dataUrl}" class="h-14 w-16 shrink-0 rounded-xl object-cover" />
           <div class="min-w-0 flex-1">
             <p class="truncate text-[11px] font-medium text-muted">${escapeHtml(item.name || ('Photo ' + (idx + 1)))}</p>
             <input type="text" maxlength="90" data-stage-note="${item.id}" value="${escapeHtml(item.note)}" placeholder="Brief line for photo ${idx + 1} (optional)" class="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none" />
-            <p class="mt-1 text-[11px] font-medium text-emerald-700">
-              ${item.untouched
-          ? `Original kept — ${item.origKB} KB (no quality loss)`
-          : `Lightly optimized: ${item.origKB} KB → ~${item.compKB} KB`}
-            </p>
+            <p class="mt-1 text-[11px] font-medium text-emerald-700">${item.untouched ? `Original kept — ${item.origKB} KB` : `Optimized: ${item.origKB} KB → ~${item.compKB} KB`}</p>
           </div>
           <button type="button" data-remove-stage="${item.id}" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-muted hover:text-red-600">×</button>
         </div>
       `).join('');
-
       listEl.querySelectorAll('[data-stage-note]').forEach(inp => inp.addEventListener('input', e => {
         const f = stagedUploads.find(x => x.id === inp.dataset.stageNote);
         if (f) f.note = e.target.value;
@@ -858,40 +1297,17 @@
       const files = Array.from(e.target.files || []);
       e.target.value = '';
       if (!files.length) return;
-
       const slots = Math.max(0, MAX_PHOTOS - stagedUploads.length);
-      if (slots === 0) {
-        showToast(`You already have ${MAX_PHOTOS} photos staged. Remove some first.`, 4000);
-        return;
+      for (const file of files.slice(0, slots)) {
+        try { stagedUploads.push(await compressFile(file)); } catch (_) { }
       }
-      if (files.length > slots) {
-        showToast(`Maximum ${MAX_PHOTOS} photos per upload — extra photos were skipped.`, 4000);
-      }
-
-      const picked = files.slice(0, slots);
-      const label = document.getElementById('selectedCountLabel');
-      const skipped = [];
-
-      for (let i = 0; i < picked.length; i++) {
-        label.textContent = `Preparing photo ${i + 1} of ${picked.length}...`;
-        try {
-          stagedUploads.push(await compressFile(picked[i]));
-        } catch (err) {
-          skipped.push(picked[i].name);
-        }
-      }
-
       renderStagedFiles();
-      if (skipped.length) {
-        showToast(`Skipped ${skipped.length} file(s) this browser could not open.`, 5000);
-      }
     });
 
     function takeChunk(list) {
       const out = [];
       let chars = 0;
-      for (let i = 0; i < list.length; i++) {
-        const item = list[i];
+      for (const item of list) {
         if (out.length >= CHUNK_SIZE) break;
         if (out.length && chars + item.dataUrl.length > MAX_CHUNK_CHARS) break;
         out.push(item);
@@ -911,7 +1327,6 @@
           note: (x.note || '').trim() || meta.batchNote || 'Census Phase 2 field photo'
         }))
       });
-
       let lastErr = null;
       for (let attempt = 0; attempt < UPLOAD_RETRIES; attempt++) {
         if (attempt) await sleep(1200 * attempt);
@@ -919,15 +1334,11 @@
           const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now() + '&try=' + attempt, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: body,
-            cache: 'no-store',
-            redirect: 'follow'
+            body, cache: 'no-store', redirect: 'follow'
           });
           if (data && data.ok) return data;
           lastErr = new Error((data && data.error) || 'Upload failed.');
-        } catch (err) {
-          lastErr = err;
-        }
+        } catch (err) { lastErr = err; }
       }
       throw lastErr || new Error('Upload failed.');
     }
@@ -943,7 +1354,6 @@
       const batchNote = document.getElementById('batchNoteInput').value.trim();
       const batchId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const total = stagedUploads.length;
-
       let sent = 0;
       isUploading = true;
       btn.disabled = true;
@@ -952,81 +1362,181 @@
         while (stagedUploads.length) {
           const chunk = takeChunk(stagedUploads);
           const remaining = stagedUploads.length - chunk.length;
-
           btn.textContent = `Uploading ${sent + chunk.length} / ${total}...`;
           label.textContent = `Uploading photo ${sent + 1}-${sent + chunk.length} of ${total}...`;
-
-          await uploadChunk(chunk, {
-            batchId: batchId,
-            offset: sent,
-            isLast: remaining === 0,
-            batchNote: batchNote
-          });
-
+          await uploadChunk(chunk, { batchId, offset: sent, isLast: remaining === 0, batchNote });
           sent += chunk.length;
           stagedUploads = stagedUploads.slice(chunk.length);
           renderStagedFiles();
-          label.textContent = `Uploaded ${sent} of ${total}...`;
-
           if (stagedUploads.length) await sleep(300);
         }
-
         document.getElementById('batchNoteInput').value = '';
         isUploading = false;
         closeUpload();
-        activeTab = 'pending';
-        showToast(`${total} photo(s) uploaded to the private queue.`);
-        await loadPhotos();
+        activeSection = 'pending';
+        showToast(`${total} photo(s) uploaded to private queue.`);
+        await loadArchive();
       } catch (err) {
         isUploading = false;
         renderStagedFiles();
-        showToast(`${sent} of ${total} uploaded. ${err.message} Tap "Upload to Queue" again to send the remaining ${stagedUploads.length}.`, 9000);
+        showToast(`${sent}/${total} uploaded. ${err.message}`, 7000);
       } finally {
         isUploading = false;
         btn.disabled = false;
-        btn.textContent = 'Upload to Queue';
+        btn.textContent = 'Upload Photos to Queue';
       }
     });
 
-    const openUpload = () => { document.getElementById('uploadModal').classList.remove('hidden'); document.getElementById('uploadModal').classList.add('flex'); };
-    const closeUpload = () => { document.getElementById('uploadModal').classList.add('hidden'); document.getElementById('uploadModal').classList.remove('flex'); };
+    // ---- Document Files Upload (PDF, PPTX, XLSX, etc.) ---------------------
+    function renderStagedDocs() {
+      const listEl = document.getElementById('selectedDocsList');
+      document.getElementById('selectedDocsCount').textContent = `${stagedDocs.length} file(s) selected (max 3)`;
+      listEl.innerHTML = stagedDocs.map(d => `
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-canvas/50 p-3">
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-ink">${escapeHtml(d.fileName)}</p>
+            <p class="text-[11px] text-muted">${formatSize(d.sizeKB)}</p>
+          </div>
+          <button type="button" data-remove-doc="${d.id}" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-muted hover:text-red-600">×</button>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-remove-doc]').forEach(btn => btn.addEventListener('click', () => {
+        stagedDocs = stagedDocs.filter(x => x.id !== btn.dataset.removeDoc);
+        renderStagedDocs();
+      }));
+    }
+
+    document.getElementById('docFileInput').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      const slots = Math.max(0, 3 - stagedDocs.length);
+      for (const file of files.slice(0, slots)) {
+        if (file.size > MAX_DOC_SIZE_MB * 1024 * 1024) {
+          showToast(`"${file.name}" exceeds ${MAX_DOC_SIZE_MB} MB. Drop large files directly into Census_Files in Drive.`, 5000);
+          continue;
+        }
+        const b64 = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onerror = reject;
+          r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+          r.readAsDataURL(file);
+        });
+        stagedDocs.push({
+          id: 'doc_' + Math.random().toString(36).slice(2, 9),
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          sizeKB: Math.max(1, Math.round(file.size / 1024)),
+          dataBase64: b64
+        });
+      }
+      renderStagedDocs();
+    });
+
+    document.getElementById('docUploadForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!stagedDocs.length) { showToast('Select at least 1 file first.'); return; }
+      if (!isConfigured()) { showToast('Paste your Apps Script URL inside index.html first.'); return; }
+      const btn = document.getElementById('submitDocUploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'uploadFile', items: stagedDocs })
+        });
+        if (!data.ok) throw new Error(data.error || 'File upload failed.');
+        const count = stagedDocs.length;
+        stagedDocs = [];
+        renderStagedDocs();
+        closeUpload();
+        activeSection = 'pending';
+        showToast(`${count} file(s) uploaded to private queue!`);
+        await loadArchive();
+      } catch (err) {
+        showToast(err.message, 5000);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload Files to Queue';
+      }
+    });
+
+    // ---- Modal & Control Bindings ------------------------------------------
+    const openUpload = () => {
+      setUploadMode('photo'); // Default: Photo Gallery
+      document.getElementById('uploadModal').classList.remove('hidden');
+      document.getElementById('uploadModal').classList.add('flex');
+    };
+    const closeUpload = () => {
+      document.getElementById('uploadModal').classList.add('hidden');
+      document.getElementById('uploadModal').classList.remove('flex');
+    };
 
     document.getElementById('openUploadBtn').addEventListener('click', openUpload);
     document.getElementById('heroUploadBtn').addEventListener('click', openUpload);
     document.getElementById('closeUploadBtn').addEventListener('click', () => { if (!isUploading) closeUpload(); });
     document.getElementById('cancelUploadBtn').addEventListener('click', () => { if (!isUploading) closeUpload(); });
-    document.getElementById('refreshBtn').addEventListener('click', () => loadPhotos(true));
-    document.getElementById('errorRetryBtn').addEventListener('click', () => loadPhotos(true));
+    document.getElementById('cancelDocUploadBtn').addEventListener('click', closeUpload);
+    document.getElementById('uploadModePhotoBtn').addEventListener('click', () => setUploadMode('photo'));
+    document.getElementById('uploadModeFileBtn').addEventListener('click', () => setUploadMode('file'));
 
-    document.getElementById('openPinModalBtn').addEventListener('click', openPinModal);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadArchive(true));
+    document.getElementById('errorRetryBtn').addEventListener('click', () => loadArchive(true));
+
+    document.getElementById('cardPublished').addEventListener('click', () => setActiveSection('approved'));
+    document.getElementById('cardPending').addEventListener('click', () => setActiveSection('pending'));
+    document.getElementById('cardMaps').addEventListener('click', () => setActiveSection('maps'));
+    document.getElementById('cardFiles').addEventListener('click', () => setActiveSection('files'));
+    document.getElementById('openQueueTabBtn').addEventListener('click', () => setActiveSection('pending'));
+
+    document.getElementById('openPinModalBtn').addEventListener('click', () => openPinModal('unlock'));
     document.getElementById('closePinModalBtn').addEventListener('click', closePinModal);
     document.getElementById('cancelPinBtn').addEventListener('click', closePinModal);
     document.getElementById('lockAdminBtn').addEventListener('click', () => {
       adminPinUnlocked = '';
-      loadPhotos();
+      loadArchive();
       showToast('Queue locked.');
     });
 
-    document.getElementById('openQueueTabBtn').addEventListener('click', () => { activeTab = 'pending'; renderStatsAndTabs(); renderGallery(); });
-    document.getElementById('tabPublished').addEventListener('click', () => { activeTab = 'approved'; renderStatsAndTabs(); renderGallery(); });
-    document.getElementById('tabPending').addEventListener('click', () => { activeTab = 'pending'; renderStatsAndTabs(); renderGallery(); });
-    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderGallery(); });
-    document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; renderGallery(); });
-    document.getElementById('gridViewBtn').addEventListener('click', () => { viewMode = 'grid'; renderGallery(); });
-    document.getElementById('timelineViewBtn').addEventListener('click', () => { viewMode = 'timeline'; renderGallery(); });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      if (activeSection === 'files') renderFilesList();
+      else renderGallery();
+    });
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortBy = e.target.value;
+      if (activeSection === 'files') renderFilesList();
+      else renderGallery();
+    });
+    document.getElementById('gridViewBtn').addEventListener('click', () => {
+      viewMode = 'grid';
+      renderNavigation();
+      renderGallery();
+    });
+    document.getElementById('timelineViewBtn').addEventListener('click', () => {
+      viewMode = 'timeline';
+      renderNavigation();
+      renderGallery();
+    });
+
     document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
     document.getElementById('lbPrevBtn').addEventListener('click', () => openLightbox(currentLightboxIndex - 1));
     document.getElementById('lbNextBtn').addEventListener('click', () => openLightbox(currentLightboxIndex + 1));
     document.getElementById('lbPublishBtn').addEventListener('click', () => {
-      const list = getFilteredList();
+      const list = getFilteredItems();
       if (list[currentLightboxIndex]) sendModeration(list[currentLightboxIndex].id, 'approve');
     });
     document.getElementById('lbLikeBtn').addEventListener('click', () => {
-      const list = getFilteredList();
+      const list = getFilteredItems();
       if (list[currentLightboxIndex]) sendLike(list[currentLightboxIndex].id);
     });
+    document.getElementById('lbDeleteBtn').addEventListener('click', () => {
+      const list = getFilteredItems();
+      const item = list[currentLightboxIndex];
+      if (item) requestDelete(item.id, item.note);
+    });
 
-    loadPhotos();
+    loadArchive();
   </script>
 </body>
 
