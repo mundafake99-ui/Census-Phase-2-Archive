@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,9 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
@@ -37,55 +34,18 @@
     };
   </script>
   <style>
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: #F6F4EF;
-      color: #1A242F;
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
+    html { scroll-behavior: smooth; }
+    body { background-color: #F6F4EF; color: #1A242F; font-family: 'Inter', system-ui, sans-serif; }
     .hero-scrim {
       background: linear-gradient(180deg, rgba(16, 25, 36, 0.30) 0%, rgba(16, 25, 36, 0.56) 52%, rgba(12, 20, 30, 0.88) 100%);
     }
-
-    .card-img {
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .photo-card:hover .card-img {
-      transform: scale(1.035);
-    }
-
-    .modal-backdrop {
-      background: rgba(15, 23, 33, 0.76);
-      backdrop-filter: blur(5px);
-    }
-
-    .nav-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .nav-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .leaflet-popup-content-wrapper {
-      border-radius: 16px;
-      padding: 2px;
-      box-shadow: 0 12px 32px rgba(15, 23, 33, 0.22);
-    }
-
-    .leaflet-popup-content {
-      margin: 12px 14px;
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #1A242F;
-    }
-
+    .card-img { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .photo-card:hover .card-img { transform: scale(1.035); }
+    .modal-backdrop { background: rgba(15, 23, 33, 0.76); backdrop-filter: blur(5px); }
+    .nav-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .nav-card:hover { transform: translateY(-2px); }
+    .leaflet-popup-content-wrapper { border-radius: 16px; padding: 2px; box-shadow: 0 12px 32px rgba(15, 23, 33, 0.22); }
+    .leaflet-popup-content { margin: 12px 14px; font-family: 'Inter', sans-serif; font-size: 12px; line-height: 1.5; color: #1A242F; }
     .eb-label {
       background: transparent !important;
       border: none !important;
@@ -100,17 +60,10 @@
       pointer-events: none;
       white-space: nowrap;
     }
-
-    .eb-label::before {
-      display: none !important;
-    }
-
-    .eb-map-zoomed .eb-label {
-      font-size: 12px;
-    }
+    .eb-label::before { display: none !important; }
+    .eb-map-zoomed .eb-label { font-size: 12px; }
   </style>
 </head>
-
 <body class="min-h-screen overflow-x-hidden antialiased selection:bg-accent/15 selection:text-accent">
 
   <!-- Responsive Sticky Header -->
@@ -118,8 +71,7 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
       <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="16" rx="2" />
             <circle cx="9" cy="10" r="2" />
             <path d="M21 15l-5-5L5 20" />
@@ -127,24 +79,19 @@
         </div>
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold tracking-tight text-ink sm:text-base">Census Phase 2 Archive</p>
-          <p class="hidden truncate text-[11px] font-medium uppercase tracking-wider text-muted sm:block">Gallery • Maps
-            • Files</p>
+          <p class="hidden truncate text-[11px] font-medium uppercase tracking-wider text-muted sm:block">Gallery • Maps • Files</p>
         </div>
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
-        <button id="refreshBtn" type="button"
-          class="inline-flex rounded-full border border-line bg-surface px-2.5 py-2 text-xs font-medium text-muted shadow-sm transition hover:text-accent sm:px-3">Refresh</button>
+        <button id="refreshBtn" type="button" class="inline-flex rounded-full border border-line bg-surface px-2.5 py-2 text-xs font-medium text-muted shadow-sm transition hover:text-accent sm:px-3">Refresh</button>
 
-        <button id="openQueueTabBtn" type="button"
-          class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-medium text-ink shadow-sm transition hover:border-ochre/40 hover:text-ochre sm:px-4 sm:text-sm">
+        <button id="openQueueTabBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-medium text-ink shadow-sm transition hover:border-ochre/40 hover:text-ochre sm:px-4 sm:text-sm">
           <span>Queue</span>
-          <span id="headerPendingBadge"
-            class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ochreSoft px-1.5 text-[11px] font-semibold text-ochre">0</span>
+          <span id="headerPendingBadge" class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ochreSoft px-1.5 text-[11px] font-semibold text-ochre">0</span>
         </button>
 
-        <button id="openUploadBtn" type="button"
-          class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-accent/90 sm:px-4 sm:text-sm">
+        <button id="openUploadBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-accent/90 sm:px-4 sm:text-sm">
           <span>Upload</span>
         </button>
       </div>
@@ -154,13 +101,10 @@
   <!-- Hero Banner -->
   <section class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
     <div class="relative overflow-hidden rounded-2xl border border-line/70 shadow-md sm:rounded-3xl">
-      <img src="hero.jpg" alt="Census Phase 2 Archive"
-        class="h-[210px] w-full object-cover object-center sm:h-[270px]" />
-      <div
-        class="hero-scrim absolute inset-0 flex flex-col justify-end gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+      <img src="hero.jpg" alt="Census Phase 2 Archive" class="h-[210px] w-full object-cover object-center sm:h-[270px]" />
+      <div class="hero-scrim absolute inset-0 flex flex-col justify-end gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div>
-          <span
-            class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white backdrop-blur-sm sm:text-[11px]">
+          <span class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white backdrop-blur-sm sm:text-[11px]">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
             CENSUS PHASE 2 • GALLERY • FILES
           </span>
@@ -168,30 +112,24 @@
             Census Phase 2 Archive
           </h1>
         </div>
-        <button id="heroUploadBtn" type="button"
-          class="w-fit shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-md transition hover:bg-canvas sm:px-7 sm:py-3.5 sm:text-base">
+        <button id="heroUploadBtn" type="button" class="w-fit shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink shadow-md transition hover:bg-canvas sm:px-7 sm:py-3.5 sm:text-base">
           + Upload Photos / Files
         </button>
       </div>
     </div>
 
-    <div id="configWarning"
-      class="mt-4 hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
-      <strong>Almost ready:</strong> Open <code>index.html</code> and replace <code>PASTE_YOUR_WEB_APP_URL_HERE</code>
-      with your deployed Google Apps Script Web App URL.
+    <div id="configWarning" class="mt-4 hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+      <strong>Almost ready:</strong> Open <code>index.html</code> and replace <code>PASTE_YOUR_WEB_APP_URL_HERE</code> with your deployed Google Apps Script Web App URL.
     </div>
 
-    <div id="errorBanner"
-      class="mt-4 hidden items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-900">
+    <div id="errorBanner" class="mt-4 hidden items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-900">
       <p id="errorBannerText"></p>
-      <button id="errorRetryBtn" type="button"
-        class="shrink-0 rounded-full bg-red-600 px-3.5 py-1.5 font-semibold text-white">Retry</button>
+      <button id="errorRetryBtn" type="button" class="shrink-0 rounded-full bg-red-600 px-3.5 py-1.5 font-semibold text-white">Retry</button>
     </div>
 
     <!-- 4 Clickable Navigation Cards (Published | In Queue | Maps | Files) -->
     <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-      <button id="cardPublished" type="button"
-        class="nav-card rounded-2xl border-2 border-accent bg-surface px-4 py-3.5 text-left shadow-sm sm:px-5">
+      <button id="cardPublished" type="button" class="nav-card rounded-2xl border-2 border-accent bg-surface px-4 py-3.5 text-left shadow-sm sm:px-5">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Published</p>
           <span class="text-xs text-accent">↗</span>
@@ -199,8 +137,7 @@
         <p id="statPublished" class="mt-1 font-serif text-2xl font-semibold text-ink sm:text-3xl">0</p>
       </button>
 
-      <button id="cardPending" type="button"
-        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ochre/50 sm:px-5">
+      <button id="cardPending" type="button" class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ochre/50 sm:px-5">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">In Queue (Locked)</p>
           <span class="text-xs text-ochre">↗</span>
@@ -208,19 +145,15 @@
         <p id="statPending" class="mt-1 font-serif text-2xl font-semibold text-ochre sm:text-3xl">0</p>
       </button>
 
-      <button id="cardMaps" type="button"
-        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-emerald-600/50 sm:px-5">
+      <button id="cardMaps" type="button" class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-emerald-600/50 sm:px-5">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Maps</p>
           <span class="text-xs text-emerald-700">↗</span>
         </div>
-        <p id="statMaps" class="mt-1 font-serif text-xl font-semibold leading-tight text-emerald-800 sm:text-2xl">
-          Laikera EBs <span class="mt-0.5 block font-sans text-[11px] font-medium text-muted">(for reference
-            only)</span></p>
+        <p id="statMaps" class="mt-1 font-serif text-xl font-semibold leading-tight text-emerald-800 sm:text-2xl">Laikera EBs <span class="mt-0.5 block font-sans text-[11px] font-medium text-muted">(for reference only)</span></p>
       </button>
 
-      <button id="cardFiles" type="button"
-        class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-accent/50 sm:px-5">
+      <button id="cardFiles" type="button" class="nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-accent/50 sm:px-5">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">Files</p>
           <span class="text-xs text-accent">↗</span>
@@ -234,42 +167,43 @@
   <main id="archive" class="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 sm:pt-6">
 
     <!-- Gallery / Files Toolbar (hidden in Maps view) -->
-    <div id="galleryToolbar"
-      class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
+    <div id="galleryToolbar" class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
       <div class="relative min-w-0 flex-1 sm:max-w-xs">
-        <input id="searchInput" type="search" placeholder="Search note or date..."
-          class="w-full rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
+        <input id="searchInput" type="search" placeholder="Search note or date..." class="w-full rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
       </div>
 
       <div class="flex items-center gap-2">
-        <select id="sortSelect" aria-label="Sort items"
-          class="rounded-full border border-line bg-canvas/70 px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:text-sm">
+        <select id="sortSelect" aria-label="Sort items" class="rounded-full border border-line bg-canvas/70 px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:text-sm">
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>
           <option value="popular">Most liked</option>
         </select>
 
-        <div id="viewModeWrap" class="inline-flex rounded-full border border-line bg-canvas/70 p-0.5">
-          <button id="gridViewBtn" type="button"
-            class="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition">Grid</button>
-          <button id="timelineViewBtn" type="button"
-            class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted transition hover:text-ink">Timeline</button>
-        </div>
+        <button id="selectModeBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent sm:text-sm">Select</button>
+      </div>
+    </div>
+
+    <!-- Multi-Select Bulk Action Bar (Shown in Select Mode) -->
+    <div id="bulkActionBar" class="mt-3 hidden flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-accent/30 bg-accentSoft/70 px-4 py-3 text-xs shadow-sm sm:px-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="bulkSelectedCount" class="font-semibold text-accent">0 selected</span>
+        <button id="bulkSelectAllBtn" type="button" class="rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink hover:border-accent">Select All</button>
+        <button id="bulkClearBtn" type="button" class="rounded-full border border-line bg-surface px-3 py-1 font-medium text-muted hover:text-ink">Clear</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="bulkDownloadBtn" type="button" class="rounded-full bg-accent px-3.5 py-1.5 font-semibold text-white shadow-sm hover:bg-accent/90">Download</button>
+        <button id="bulkHideBtn" type="button" class="rounded-full bg-amber-600 px-3.5 py-1.5 font-semibold text-white shadow-sm hover:bg-amber-700">Hide</button>
+        <button id="bulkDeleteBtn" type="button" class="rounded-full bg-red-600 px-3.5 py-1.5 font-semibold text-white shadow-sm hover:bg-red-700">Delete</button>
+        <button id="bulkDoneBtn" type="button" class="rounded-full border border-line bg-surface px-3 py-1.5 font-medium text-muted hover:text-ink">Done</button>
       </div>
     </div>
 
     <!-- Admin Unlock Banner (Queue View) -->
-    <div id="queueInfoBanner"
-      class="mt-4 hidden flex-col gap-3 rounded-2xl border border-ochre/25 bg-ochreSoft/70 px-4 py-3 text-xs text-ink sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <p id="adminStatusText"><span class="font-semibold text-ochre">Queue Protected:</span> Pending photos &amp; files
-        are hidden from visitors. Enter Admin PIN to inspect clearly and publish.</p>
+    <div id="queueInfoBanner" class="mt-4 hidden flex-col gap-3 rounded-2xl border border-ochre/25 bg-ochreSoft/70 px-4 py-3 text-xs text-ink sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p id="adminStatusText"><span class="font-semibold text-ochre">Queue Protected:</span> Pending photos &amp; files are hidden from visitors. Enter Admin PIN to inspect clearly and publish.</p>
       <div class="flex shrink-0 items-center gap-2">
-        <button id="openPinModalBtn" type="button"
-          class="rounded-full bg-ochre px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-ochre/90">Enter
-          Admin PIN to View</button>
-        <button id="lockAdminBtn" type="button"
-          class="hidden rounded-full border border-ochre/30 bg-white px-3.5 py-1.5 text-xs font-medium text-ochre">Lock
-          Queue</button>
+        <button id="openPinModalBtn" type="button" class="rounded-full bg-ochre px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-ochre/90">Enter Admin PIN to View</button>
+        <button id="lockAdminBtn" type="button" class="hidden rounded-full border border-ochre/30 bg-white px-3.5 py-1.5 text-xs font-medium text-ochre">Lock Queue</button>
       </div>
     </div>
 
@@ -284,27 +218,18 @@
 
     <!-- Collapsible Hidden Items Section (Bottom of Published Gallery, Admin PIN Protected) -->
     <section id="hiddenSection" class="mt-8 hidden overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div id="hiddenToggleBar"
-        class="flex cursor-pointer flex-wrap items-center justify-between gap-2 bg-canvas/60 px-4 py-3 transition hover:bg-canvas sm:px-5">
+      <div id="hiddenToggleBar" class="flex cursor-pointer flex-wrap items-center justify-between gap-2 bg-canvas/60 px-4 py-3 transition hover:bg-canvas sm:px-5">
         <div class="flex items-center gap-2.5">
           <span class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-white">
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-              <line x1="1" y1="1" x2="23" y2="23" />
-            </svg>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </span>
           <span class="text-xs font-semibold text-ink sm:text-sm">Hidden Photos</span>
-          <span id="hiddenCountBadge"
-            class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-slate-200 px-2 text-[11px] font-semibold text-slate-800">0</span>
+          <span id="hiddenCountBadge" class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-slate-200 px-2 text-[11px] font-semibold text-slate-800">0</span>
           <span class="hidden text-[11px] text-muted sm:inline">• Admin PIN required</span>
         </div>
         <div class="flex items-center gap-2">
-          <button id="hiddenLockBtn" type="button"
-            class="hidden rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted hover:text-ink">Lock</button>
-          <button id="hiddenExpandBtn" type="button"
-            class="rounded-full bg-accentSoft px-3.5 py-1 text-xs font-semibold text-accent hover:bg-accent/15">Expand
-            ▾</button>
+          <button id="hiddenLockBtn" type="button" class="hidden rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted hover:text-ink">Lock</button>
+          <button id="hiddenExpandBtn" type="button" class="rounded-full bg-accentSoft px-3.5 py-1 text-xs font-semibold text-accent hover:bg-accent/15">Expand ▾</button>
         </div>
       </div>
       <div id="hiddenGridWrap" class="hidden border-t border-line p-4 sm:p-5"></div>
@@ -313,8 +238,7 @@
     <!-- Interactive Satellite Map Section (Laikera Charge EB KML) -->
     <section id="mapsSection" class="mt-4 hidden space-y-3">
       <div class="rounded-2xl border border-line bg-surface p-3 shadow-sm">
-        <input id="mapSearchInput" type="search" placeholder="Search EB No., Village, or Supervisor Circle..."
-          class="w-full rounded-full border border-line bg-canvas/70 px-4 py-2 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
+        <input id="mapSearchInput" type="search" placeholder="Search EB No., Village, or Supervisor Circle..." class="w-full rounded-full border border-line bg-canvas/70 px-4 py-2 text-xs text-ink placeholder:text-muted/75 focus:border-accent focus:bg-surface focus:outline-none sm:text-sm" />
       </div>
 
       <div class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
@@ -323,8 +247,7 @@
     </section>
 
     <!-- Empty State -->
-    <div id="emptyState"
-      class="mt-10 hidden rounded-3xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
+    <div id="emptyState" class="mt-10 hidden rounded-3xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
       <p class="font-serif text-xl font-medium text-ink">Nothing here yet</p>
       <p class="mt-1 text-sm text-muted">Tap "Upload" to add photos or files to the archive.</p>
     </div>
@@ -335,26 +258,18 @@
     <div class="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p id="pinModalKicker" class="text-[11px] font-semibold uppercase tracking-wider text-ochre">Admin Access Only
-          </p>
+          <p id="pinModalKicker" class="text-[11px] font-semibold uppercase tracking-wider text-ochre">Admin Access Only</p>
           <h3 id="pinModalTitle" class="mt-0.5 font-serif text-2xl font-medium text-ink">Unlock Queue</h3>
-          <p id="pinModalSub" class="mt-1 text-xs text-muted">Enter your Admin PIN to reveal private queue items and
-            publish them live.</p>
+          <p id="pinModalSub" class="mt-1 text-xs text-muted">Enter your Admin PIN to reveal private queue items and publish them live.</p>
         </div>
-        <button id="closePinModalBtn" type="button"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
+        <button id="closePinModalBtn" type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
       </div>
       <form id="pinForm" class="mt-4 space-y-3">
-        <input id="pinField" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter Admin PIN"
-          required
-          class="w-full rounded-xl border border-line bg-canvas/60 px-4 py-2.5 text-center text-base font-semibold tracking-widest text-ink focus:border-accent focus:bg-surface focus:outline-none" />
+        <input id="pinField" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter Admin PIN" required class="w-full rounded-xl border border-line bg-canvas/60 px-4 py-2.5 text-center text-base font-semibold tracking-widest text-ink focus:border-accent focus:bg-surface focus:outline-none" />
         <p id="pinErrorMsg" class="hidden text-center text-xs font-medium text-red-600"></p>
         <div class="flex gap-2 pt-1">
-          <button id="cancelPinBtn" type="button"
-            class="flex-1 rounded-full border border-line py-2 text-sm font-medium text-muted">Cancel</button>
-          <button id="verifyPinBtn" type="submit"
-            class="flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Unlock
-            &amp; View</button>
+          <button id="cancelPinBtn" type="button" class="flex-1 rounded-full border border-line py-2 text-sm font-medium text-muted">Cancel</button>
+          <button id="verifyPinBtn" type="submit" class="flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Unlock &amp; View</button>
         </div>
       </form>
     </div>
@@ -362,40 +277,25 @@
 
   <!-- Lightbox Modal -->
   <div id="lightboxModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
-    <div
-      class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-surface shadow-2xl lg:flex-row">
-      <button id="closeLightboxBtn" type="button"
-        class="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink/75 text-white hover:bg-ink">×</button>
+    <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-surface shadow-2xl lg:flex-row">
+      <button id="closeLightboxBtn" type="button" class="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink/75 text-white hover:bg-ink">×</button>
       <div class="relative flex min-h-[240px] flex-1 items-center justify-center bg-[#121922] lg:min-h-[480px]">
         <img id="lbImage" src="" alt="" class="max-h-[52vh] w-full object-contain lg:max-h-[84vh]" />
-        <button id="lbPrevBtn" type="button"
-          class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30">‹</button>
-        <button id="lbNextBtn" type="button"
-          class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30">›</button>
+        <button id="lbPrevBtn" type="button" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30">‹</button>
+        <button id="lbNextBtn" type="button" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30">›</button>
       </div>
       <div class="flex w-full shrink-0 flex-col justify-between overflow-y-auto p-5 sm:p-6 lg:w-80">
         <div>
-          <span id="lbStatusBadge"
-            class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"></span>
+          <span id="lbStatusBadge" class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider"></span>
           <p id="lbNote" class="mt-2.5 font-serif text-xl font-medium leading-snug text-ink"></p>
           <p id="lbDateTime" class="mt-1.5 text-xs font-medium text-muted"></p>
         </div>
         <div class="mt-5 space-y-2.5 border-t border-line pt-4">
-          <button id="lbPublishBtn" type="button"
-            class="hidden w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700">Publish
-            Live Now</button>
-          <button id="lbLikeBtn" type="button"
-            class="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-sm font-medium text-ink hover:border-rose-300 hover:text-rose-600"><span
-              id="lbLikeText">♥ Like</span></button>
-          <a id="lbDownloadOriginalLink" href="#" target="_blank" rel="noopener"
-            class="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Download
-            Original</a>
-          <button id="lbHideBtn" type="button"
-            class="flex w-full items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">Hide
-            Photo (Admin PIN)</button>
-          <button id="lbDeleteBtn" type="button"
-            class="flex w-full items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100">Delete
-            Photo (Admin PIN)</button>
+          <button id="lbPublishBtn" type="button" class="hidden w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700">Publish Live Now</button>
+          <button id="lbLikeBtn" type="button" class="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-sm font-medium text-ink hover:border-rose-300 hover:text-rose-600"><span id="lbLikeText">♥ Like</span></button>
+          <a id="lbDownloadOriginalLink" href="#" target="_blank" rel="noopener" class="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-accent/90">Download Original</a>
+          <button id="lbHideBtn" type="button" class="flex w-full items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">Hide Photo (Admin PIN)</button>
+          <button id="lbDeleteBtn" type="button" class="flex w-full items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100">Delete Photo (Admin PIN)</button>
         </div>
       </div>
     </div>
@@ -403,42 +303,32 @@
 
   <!-- Unified Upload Modal (Photo Gallery [Default] OR Files) -->
   <div id="uploadModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
-    <div
-      class="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+    <div class="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
       <div class="flex items-start justify-between border-b border-line px-5 py-4 sm:px-6">
         <div>
           <h2 class="font-serif text-xl font-medium text-ink sm:text-2xl">Upload to Archive</h2>
           <p class="mt-0.5 text-xs text-muted">All uploads enter the private Queue first until Admin approves.</p>
         </div>
-        <button id="closeUploadBtn" type="button"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
+        <button id="closeUploadBtn" type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-muted hover:text-ink">×</button>
       </div>
 
       <!-- Target Toggle: Photo Gallery (Default) vs Files -->
       <div class="flex gap-2 border-b border-line bg-canvas/50 px-5 py-3 sm:px-6">
-        <button id="uploadModePhotoBtn" type="button"
-          class="flex-1 rounded-full bg-accent py-2 text-xs font-semibold text-white shadow-sm transition sm:text-sm">Photo
-          Gallery</button>
-        <button id="uploadModeFileBtn" type="button"
-          class="flex-1 rounded-full border border-line bg-surface py-2 text-xs font-medium text-muted transition hover:text-ink sm:text-sm">Files
-          (PDF, PPTX, XLSX...)</button>
+        <button id="uploadModePhotoBtn" type="button" class="flex-1 rounded-full bg-accent py-2 text-xs font-semibold text-white shadow-sm transition sm:text-sm">Photo Gallery</button>
+        <button id="uploadModeFileBtn" type="button" class="flex-1 rounded-full border border-line bg-surface py-2 text-xs font-medium text-muted transition hover:text-ink sm:text-sm">Files (PDF, PPTX, XLSX...)</button>
       </div>
 
       <!-- Photo Upload Form -->
       <form id="uploadForm" class="flex flex-1 flex-col overflow-y-auto p-5 sm:p-6">
-        <label for="fileInput"
-          class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-4 text-center transition hover:border-accent/50 hover:bg-accentSoft/40 sm:p-5">
+        <label for="fileInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-4 text-center transition hover:border-accent/50 hover:bg-accentSoft/40 sm:p-5">
           <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
           <p class="text-sm font-medium text-ink">Tap to select multiple photos together</p>
-          <p class="mt-0.5 text-xs text-muted">Lightly optimized (max 1920px, high quality) — small photos sent
-            untouched</p>
+          <p class="mt-0.5 text-xs text-muted">Fast-optimized (max 1600px, crisp quality) — small photos sent untouched</p>
         </label>
 
         <div class="mt-4">
-          <label for="batchNoteInput" class="mb-1 block text-xs font-medium text-ink">Quick brief line
-            (optional)</label>
-          <input id="batchNoteInput" type="text" maxlength="90" placeholder="e.g. Census Training — Day 1"
-            class="w-full rounded-xl border border-line bg-canvas/60 px-3.5 py-2 text-sm focus:border-accent focus:bg-surface focus:outline-none" />
+          <label for="batchNoteInput" class="mb-1 block text-xs font-medium text-ink">Quick brief line (optional)</label>
+          <input id="batchNoteInput" type="text" maxlength="90" placeholder="e.g. Census Training — Day 1" class="w-full rounded-xl border border-line bg-canvas/60 px-3.5 py-2 text-sm focus:border-accent focus:bg-surface focus:outline-none" />
         </div>
 
         <div id="selectedFilesList" class="mt-4 space-y-2.5"></div>
@@ -446,21 +336,16 @@
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <span id="selectedCountLabel" class="text-xs font-medium text-muted">0 photos selected</span>
           <div class="flex items-center gap-2">
-            <button id="cancelUploadBtn" type="button"
-              class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
-            <button id="submitUploadBtn" type="submit"
-              class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload
-              Photos to Queue</button>
+            <button id="cancelUploadBtn" type="button" class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
+            <button id="submitUploadBtn" type="submit" class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload Photos to Queue</button>
           </div>
         </div>
       </form>
 
       <!-- Document Files Upload Form -->
       <form id="docUploadForm" class="hidden flex-1 flex-col overflow-y-auto p-5 sm:p-6">
-        <label for="docFileInput"
-          class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-5 text-center transition hover:border-accent/50 hover:bg-accentSoft/40">
-          <input id="docFileInput" type="file" accept=".pdf,.ppt,.pptx,.xls,.xlsx,.doc,.docx,.csv,.zip,.kml,.kmz,.txt"
-            multiple class="sr-only" />
+        <label for="docFileInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-canvas/60 p-5 text-center transition hover:border-accent/50 hover:bg-accentSoft/40">
+          <input id="docFileInput" type="file" accept=".pdf,.ppt,.pptx,.xls,.xlsx,.doc,.docx,.csv,.zip,.kml,.kmz,.txt" multiple class="sr-only" />
           <p class="text-sm font-medium text-ink">Tap to select documents (PDF, PPTX, XLSX, DOCX...)</p>
           <p class="mt-0.5 text-xs text-muted">Up to 3 files at a time (max 15 MB per file via web upload)</p>
         </label>
@@ -470,56 +355,52 @@
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <span id="selectedDocsCount" class="text-xs font-medium text-muted">0 files selected</span>
           <div class="flex items-center gap-2">
-            <button id="cancelDocUploadBtn" type="button"
-              class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
-            <button id="submitDocUploadBtn" type="submit"
-              class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload
-              Files to Queue</button>
+            <button id="cancelDocUploadBtn" type="button" class="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted sm:text-sm">Cancel</button>
+            <button id="submitDocUploadBtn" type="submit" class="rounded-full bg-accent px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-accent/90 sm:text-sm">Upload Files to Queue</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="toast"
-    class="pointer-events-none fixed bottom-5 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 translate-y-4 rounded-full bg-ink px-4 py-2.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-300 sm:text-sm">
-  </div>
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 translate-y-4 rounded-full bg-ink px-4 py-2.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-300 sm:text-sm"></div>
 
   <script>
     // =========================================================================
     // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
     // =========================================================================
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzH9Dfe2mBpH21fJ_R_WP1GSVtTffbWkvlYQvVzIYeiB60Anze1M3CKIcDD979Fx5EEtQ/exec';
-    const KML_FILE_PATH = 'laikera_eb.kml';
+    const APPS_SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+    const KML_FILE_PATH   = 'laikera_eb.kml';
 
     // ---- Upload tuning (preserved from your working setup) -----------------
-    const MAX_PHOTOS = 20;
-    const CHUNK_SIZE = 6;
-    const MAX_CHUNK_CHARS = 4.5 * 1024 * 1024;
-    const UPLOAD_RETRIES = 4;
-    const MAX_IMAGE_DIMENSION = 1920;
-    const JPEG_QUALITY = 0.92;
+    const MAX_PHOTOS               = 20;
+    const CHUNK_SIZE               = 6;
+    const MAX_CHUNK_CHARS          = 4.5 * 1024 * 1024;
+    const UPLOAD_RETRIES           = 4;
+    const MAX_IMAGE_DIMENSION      = 1600;
+    const JPEG_QUALITY             = 0.85;
     const SKIP_RECOMPRESS_UNDER_KB = 700;
-    const MAX_DOC_SIZE_MB = 15;
+    const MAX_DOC_SIZE_MB          = 15;
 
     let approvedPhotos = [];
     let publishedFiles = [];
-    let pendingItems = [];
-    let hiddenItems = [];
-    let hiddenCount = 0;
+    let pendingItems   = [];
+    let hiddenItems    = [];
+    let hiddenCount    = 0;
     let hiddenExpanded = false;
-    let likedIds = new Set();
-    let activeSection = 'approved'; // 'approved' | 'pending' | 'maps' | 'files'
-    let searchQuery = '';
-    let sortBy = 'newest';
-    let viewMode = 'grid'; // 'grid' | 'timeline'
+    let likedIds       = new Set();
+    let activeSection  = 'approved'; // 'approved' | 'pending' | 'maps' | 'files'
+    let searchQuery    = '';
+    let sortBy         = 'newest';
+    let selectMode     = false;
+    let selectedIds    = new Set();
     let currentLightboxIndex = -1;
-    let stagedUploads = [];
-    let stagedDocs = [];
+    let stagedUploads  = [];
+    let stagedDocs     = [];
     let adminPinUnlocked = '';
     let pinModalIntent = { mode: 'unlock', id: '', label: '' };
-    let toastTimer = null;
-    let isUploading = false;
+    let toastTimer     = null;
+    let isUploading    = false;
 
     // Map state
     let ebMap = null;
@@ -531,10 +412,10 @@
     try {
       const saved = JSON.parse(localStorage.getItem('census_p2_live_likes') || '[]');
       if (Array.isArray(saved)) likedIds = new Set(saved);
-    } catch (_) { }
+    } catch (_) {}
 
     function saveLikes() {
-      try { localStorage.setItem('census_p2_live_likes', JSON.stringify([...likedIds])); } catch (_) { }
+      try { localStorage.setItem('census_p2_live_likes', JSON.stringify([...likedIds])); } catch (_) {}
     }
 
     function escapeHtml(str) {
@@ -614,7 +495,7 @@
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       let shouldPingVisit = false;
       if (force !== true) {
-        try { shouldPingVisit = localStorage.getItem('census_p2_visit_day') !== todayKey; } catch (_) { }
+        try { shouldPingVisit = localStorage.getItem('census_p2_visit_day') !== todayKey; } catch (_) {}
       }
       const qs = (force === true ? '?sync=1' : (shouldPingVisit ? '?visit=1' : '?v=1')) + '&t=' + Date.now();
 
@@ -622,15 +503,15 @@
         const data = await api(APPS_SCRIPT_URL + qs);
         if (!data.ok) throw new Error(data.error || 'Apps Script reported an error.');
         if (shouldPingVisit) {
-          try { localStorage.setItem('census_p2_visit_day', todayKey); } catch (_) { }
+          try { localStorage.setItem('census_p2_visit_day', todayKey); } catch (_) {}
         }
         hideError();
         approvedPhotos = Array.isArray(data.approved) ? data.approved : [];
         publishedFiles = Array.isArray(data.files) ? data.files : [];
         hiddenCount = Number(data.hiddenCount) || 0;
-        if (!adminPinUnlocked) {
+        if (!adminPinUnlocked || (activeSection !== 'pending' && !hiddenExpanded)) {
           pendingItems = Array.isArray(data.pending) ? data.pending : [];
-          hiddenItems = [];
+          if (!adminPinUnlocked) hiddenItems = [];
         } else {
           await fetchUnlockedQueue(adminPinUnlocked);
         }
@@ -657,11 +538,16 @@
       return false;
     }
 
-    function setActiveSection(sec) {
+    async function setActiveSection(sec) {
       activeSection = sec;
       renderNavigation();
       renderActiveSection();
       document.getElementById('archive').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (sec === 'pending' && adminPinUnlocked && pendingItems.some(x => x.locked)) {
+        await fetchUnlockedQueue(adminPinUnlocked);
+        renderNavigation();
+        renderActiveSection();
+      }
     }
 
     function renderNavigation() {
@@ -672,9 +558,9 @@
 
       const cards = [
         ['cardPublished', 'approved', 'border-accent ring-2 ring-accent/15'],
-        ['cardPending', 'pending', 'border-ochre ring-2 ring-ochre/15'],
-        ['cardMaps', 'maps', 'border-emerald-700 ring-2 ring-emerald-700/15'],
-        ['cardFiles', 'files', 'border-accent ring-2 ring-accent/15']
+        ['cardPending',   'pending',  'border-ochre ring-2 ring-ochre/15'],
+        ['cardMaps',      'maps',     'border-emerald-700 ring-2 ring-emerald-700/15'],
+        ['cardFiles',     'files',    'border-accent ring-2 ring-accent/15']
       ];
       cards.forEach(([id, key, activeCls]) => {
         const el = document.getElementById(id);
@@ -683,26 +569,29 @@
           : 'nav-card rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-sm hover:border-ink/30 sm:px-5';
       });
 
-      // Grid vs Timeline button visual state
-      const gridBtn = document.getElementById('gridViewBtn');
-      const tlBtn = document.getElementById('timelineViewBtn');
-      if (viewMode === 'grid') {
-        gridBtn.className = 'inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition';
-        tlBtn.className = 'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted transition hover:text-ink';
+      const selBtn = document.getElementById('selectModeBtn');
+      if (selBtn) {
+        selBtn.className = selectMode
+          ? 'inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm'
+          : 'inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent sm:text-sm';
+        selBtn.textContent = selectMode ? 'Cancel Select' : 'Select';
       } else {
-        tlBtn.className = 'inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition';
+        tlBtn.className   = 'inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-sm transition';
         gridBtn.className = 'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted transition hover:text-ink';
       }
     }
 
     function renderActiveSection() {
       const toolbar = document.getElementById('galleryToolbar');
-      const viewWrap = document.getElementById('viewModeWrap');
+      const selBtnEl = document.getElementById('selectModeBtn');
       const queueBanner = document.getElementById('queueInfoBanner');
       const metaStrip = document.getElementById('metaStrip');
       const gallery = document.getElementById('galleryContainer');
       const mapsSec = document.getElementById('mapsSection');
       const empty = document.getElementById('emptyState');
+
+      if (activeSection !== 'approved' && selectMode) { selectMode = false; selectedIds.clear(); }
+      updateBulkBar();
 
       if (activeSection === 'maps') {
         toolbar.classList.add('hidden');
@@ -721,7 +610,7 @@
       metaStrip.classList.remove('hidden');
 
       if (activeSection === 'files') {
-        viewWrap.classList.add('hidden');
+        selBtnEl.classList.add('hidden');
         queueBanner.classList.add('hidden');
         document.getElementById('searchInput').placeholder = 'Search file name or type (PDF, PPTX, XLSX)...';
         document.getElementById('helperHint').textContent = 'Tap Open or Download • Delete requires Admin PIN';
@@ -730,7 +619,7 @@
         return;
       }
 
-      viewWrap.classList.remove('hidden');
+      selBtnEl.classList.toggle('hidden', activeSection !== 'approved');
       document.getElementById('searchInput').placeholder = 'Search note or date...';
 
       if (activeSection === 'pending') {
@@ -881,9 +770,12 @@
 
       const isLiked = likedIds.has(p.id);
       const isPending = p.status === 'pending';
+      const isSelectable = !isPending && selectMode && activeSection === 'approved';
+      const isSelected = isSelectable && selectedIds.has(p.id);
       return `
-      <article class="photo-card group flex flex-col overflow-hidden rounded-2xl border ${isPending ? 'border-ochre/40' : 'border-line'} bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-        <div class="relative cursor-pointer overflow-hidden bg-canvas aspect-[4/3]" data-open-idx="${idx}">
+      <article ${isSelectable ? `data-toggle-select="${p.id}"` : ''} class="photo-card group flex flex-col overflow-hidden rounded-2xl border ${isSelected ? 'border-accent ring-2 ring-accent/40' : (isPending ? 'border-ochre/40' : 'border-line')} bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${isSelectable ? 'cursor-pointer' : ''}">
+        <div class="relative cursor-pointer overflow-hidden bg-canvas aspect-[4/3]" ${isSelectable ? '' : `data-open-idx="${idx}"`}>
+          ${isSelectable ? `<span class="absolute left-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 ${isSelected ? 'border-accent bg-accent text-white' : 'border-white bg-ink/45 text-transparent'} shadow">${isSelected ? '✓' : ''}</span>` : ''}
           <img src="${p.src}" loading="lazy" alt="${escapeHtml(p.note)}" onerror="if(!this.dataset.f&&'${escapeHtml(p.fileId)}'){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=${escapeHtml(p.fileId)}&amp;sz=w1000'}" class="card-img h-full w-full object-cover" />
           ${isPending ? `<span class="absolute left-3 top-3 rounded-full bg-ochre px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">Ready to Review</span>` : ''}
         </div>
@@ -933,47 +825,59 @@
 
       const isQueueLocked = activeSection === 'pending' && !adminPinUnlocked;
 
-      if (viewMode === 'grid') {
-        container.innerHTML = `<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
-          ${list.map((p, idx) => renderCardHtml(p, idx, isQueueLocked)).join('')}
-        </div>`;
-      } else {
-        // Grouped Timeline Mode: Vertical date rail on left (Newest -> Oldest), photos on right
-        const groups = [];
-        const byDate = new Map();
-        list.forEach((item, idx) => {
-          const key = item.date || 'Undated';
-          if (!byDate.has(key)) {
-            const g = { date: key, entries: [] };
-            byDate.set(key, g);
-            groups.push(g);
-          }
-          byDate.get(key).entries.push({ item, idx });
-        });
-
-        container.innerHTML = `<div class="relative space-y-8 before:absolute before:bottom-4 before:left-3 before:top-3 before:w-0.5 before:bg-line sm:before:left-36">
-          ${groups.map(g => `
-            <div class="relative flex flex-col gap-3 pl-9 sm:flex-row sm:items-start sm:gap-8 sm:pl-0">
-              <div class="shrink-0 sm:w-32 sm:pt-2 sm:text-right">
-                <p class="text-sm font-semibold text-accent">${formatDate(g.date) || 'Undated'}</p>
-                <p class="text-[11px] text-muted">${g.entries.length} ${g.entries.length === 1 ? 'item' : 'items'}</p>
-              </div>
-              <span class="absolute left-[7px] top-2 h-3 w-3 rounded-full border-2 border-canvas bg-ochre ring-2 ring-ochre/20 sm:left-[139px] sm:top-3"></span>
-              <div class="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
-                ${g.entries.map(({ item, idx }) => renderCardHtml(item, idx, isQueueLocked)).join('')}
-              </div>
-            </div>
-          `).join('')}
-        </div>`;
-      }
+      container.innerHTML = `<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+        ${list.map((p, idx) => renderCardHtml(p, idx, isQueueLocked)).join('')}
+      </div>`;
 
       container.querySelectorAll('[data-unlock-trigger]').forEach(el => el.addEventListener('click', () => openPinModal('unlock')));
-      container.querySelectorAll('[data-open-idx]').forEach(el => el.addEventListener('click', () => openLightbox(Number(el.dataset.openIdx))));
+      container.querySelectorAll('[data-toggle-select]').forEach(el => el.addEventListener('click', e => {
+        if (e.target.closest('button, a')) return;
+        const id = el.dataset.toggleSelect;
+        if (selectedIds.has(id)) selectedIds.delete(id);
+        else selectedIds.add(id);
+        updateBulkBar();
+        renderGallery();
+      }));
+      container.querySelectorAll('[data-open-idx]').forEach(el => el.addEventListener('click', () => {
+        if (selectMode && activeSection === 'approved') return;
+        openLightbox(Number(el.dataset.openIdx));
+      }));
       container.querySelectorAll('[data-like-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendLike(btn.dataset.likeId); }));
       container.querySelectorAll('[data-approve-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendModeration(btn.dataset.approveId, 'approve'); }));
       container.querySelectorAll('[data-reject-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); sendModeration(btn.dataset.rejectId, 'reject'); }));
       container.querySelectorAll('[data-hide-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openPinModal('hide', btn.dataset.hideId, btn.dataset.hideLabel); }));
       container.querySelectorAll('[data-delete-id]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); requestDelete(btn.dataset.deleteId, btn.dataset.deleteLabel); }));
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkActionBar');
+      if (!bar) return;
+      if (!selectMode || activeSection !== 'approved') {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      document.getElementById('bulkSelectedCount').textContent = `${selectedIds.size} selected`;
+    }
+
+    function downloadSelectedPhotos() {
+      const chosen = approvedPhotos.filter(p => selectedIds.has(p.id));
+      if (!chosen.length) { showToast('Select at least 1 photo first.'); return; }
+      showToast(`Starting download of ${chosen.length} photo(s)...`);
+      chosen.forEach((p, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = p.downloadUrl || p.src;
+          a.download = `census_photo_${idx + 1}.jpg`;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }, idx * 450);
+      });
     }
 
     function renderHiddenSection() {
@@ -1059,8 +963,17 @@
           body: JSON.stringify({ action: 'unhide', id, pin: adminPinUnlocked })
         });
         if (data.ok) {
+          const idx = hiddenItems.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            const [item] = hiddenItems.splice(idx, 1);
+            item.status = 'approved';
+            if (item.type === 'file') publishedFiles.unshift(item);
+            else approvedPhotos.unshift(item);
+          }
+          hiddenCount = Math.max(0, hiddenCount - 1);
+          renderNavigation();
+          renderActiveSection();
           showToast(data.message || 'Item unhidden!');
-          await loadArchive();
         } else {
           showToast(data.error || 'Could not unhide.');
         }
@@ -1073,34 +986,46 @@
     function openPinModal(mode, id = '', label = '') {
       pinModalIntent = { mode, id, label };
       const kicker = document.getElementById('pinModalKicker');
-      const title = document.getElementById('pinModalTitle');
-      const sub = document.getElementById('pinModalSub');
-      const btn = document.getElementById('verifyPinBtn');
+      const title  = document.getElementById('pinModalTitle');
+      const sub    = document.getElementById('pinModalSub');
+      const btn    = document.getElementById('verifyPinBtn');
 
       if (mode === 'delete') {
         kicker.textContent = 'Admin Confirmation';
-        title.textContent = 'Delete Item';
-        sub.textContent = `Enter Admin PIN to permanently delete "${label || 'this item'}" from the archive and Google Drive.`;
-        btn.textContent = 'Delete Now';
-        btn.className = 'flex-1 rounded-full bg-red-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700';
+        title.textContent  = 'Delete Item';
+        sub.textContent    = `Enter Admin PIN to permanently delete "${label || 'this item'}" from the archive and Google Drive.`;
+        btn.textContent    = 'Delete Now';
+        btn.className      = 'flex-1 rounded-full bg-red-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700';
+      } else if (mode === 'bulkHide') {
+        kicker.textContent = 'Admin Confirmation';
+        title.textContent  = `Hide ${selectedIds.size} Photo(s)`;
+        sub.textContent    = `Enter Admin PIN to hide ${selectedIds.size} selected photo(s) from public visitors.`;
+        btn.textContent    = 'Hide Selected';
+        btn.className      = 'flex-1 rounded-full bg-amber-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700';
+      } else if (mode === 'bulkDelete') {
+        kicker.textContent = 'Admin Confirmation';
+        title.textContent  = `Delete ${selectedIds.size} Photo(s)`;
+        sub.textContent    = `Enter Admin PIN to permanently delete ${selectedIds.size} selected photo(s).`;
+        btn.textContent    = 'Delete Selected';
+        btn.className      = 'flex-1 rounded-full bg-red-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700';
       } else if (mode === 'hide') {
         kicker.textContent = 'Admin Confirmation';
-        title.textContent = 'Hide Photo';
-        sub.textContent = `Enter Admin PIN to hide "${label || 'this photo'}" from public visitors. You can unhide it anytime.`;
-        btn.textContent = 'Hide Now';
-        btn.className = 'flex-1 rounded-full bg-amber-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700';
+        title.textContent  = 'Hide Photo';
+        sub.textContent    = `Enter Admin PIN to hide "${label || 'this photo'}" from public visitors. You can unhide it anytime.`;
+        btn.textContent    = 'Hide Now';
+        btn.className      = 'flex-1 rounded-full bg-amber-600 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700';
       } else if (mode === 'unlockHidden') {
         kicker.textContent = 'Admin Access Only';
-        title.textContent = 'Unlock Hidden Photos';
-        sub.textContent = 'Enter your Admin PIN to view hidden items and unhide them.';
-        btn.textContent = 'Unlock & Expand';
-        btn.className = 'flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90';
+        title.textContent  = 'Unlock Hidden Photos';
+        sub.textContent    = 'Enter your Admin PIN to view hidden items and unhide them.';
+        btn.textContent    = 'Unlock & Expand';
+        btn.className      = 'flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90';
       } else {
         kicker.textContent = 'Admin Access Only';
-        title.textContent = 'Unlock Queue';
-        sub.textContent = 'Enter your Admin PIN to reveal private queue photos & files and publish them live.';
-        btn.textContent = 'Unlock & View';
-        btn.className = 'flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90';
+        title.textContent  = 'Unlock Queue';
+        sub.textContent    = 'Enter your Admin PIN to reveal private queue photos & files and publish them live.';
+        btn.textContent    = 'Unlock & View';
+        btn.className      = 'flex-1 rounded-full bg-accent py-2 text-sm font-medium text-white shadow-sm hover:bg-accent/90';
       }
 
       document.getElementById('pinField').value = '';
@@ -1132,23 +1057,71 @@
       }
 
       btn.disabled = true;
-      btn.textContent = pinModalIntent.mode === 'delete' ? 'Deleting...' : (pinModalIntent.mode === 'hide' ? 'Hiding...' : 'Unlocking...');
+      const mode = pinModalIntent.mode;
+      btn.textContent = mode.includes('Delete') || mode === 'delete' ? 'Deleting...' : (mode.includes('Hide') || mode === 'hide' ? 'Hiding...' : 'Unlocking...');
       err.classList.add('hidden');
 
       try {
-        if (pinModalIntent.mode === 'delete' || pinModalIntent.mode === 'hide') {
-          const action = pinModalIntent.mode;
+        if (mode === 'delete' || mode === 'hide') {
           const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now(), {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action, id: pinModalIntent.id, pin: entered })
+            body: JSON.stringify({ action: mode, id: pinModalIntent.id, pin: entered })
           });
           if (data.ok) {
             adminPinUnlocked = entered;
+            const id = pinModalIntent.id;
+            if (mode === 'hide') {
+              const idx = approvedPhotos.findIndex(x => x.id === id);
+              if (idx !== -1) {
+                const [item] = approvedPhotos.splice(idx, 1);
+                item.status = 'hidden';
+                if (hiddenItems.length) hiddenItems.unshift(item);
+                hiddenCount++;
+              }
+            } else {
+              approvedPhotos = approvedPhotos.filter(x => x.id !== id);
+              publishedFiles = publishedFiles.filter(x => x.id !== id);
+              const beforeH = hiddenItems.length;
+              hiddenItems = hiddenItems.filter(x => x.id !== id);
+              if (hiddenItems.length < beforeH) hiddenCount = Math.max(0, hiddenCount - 1);
+            }
             closePinModal();
             if (currentLightboxIndex >= 0) closeLightbox();
-            showToast(data.message || (action === 'hide' ? 'Hidden.' : 'Deleted.'));
-            await loadArchive();
+            renderNavigation();
+            renderActiveSection();
+            showToast(data.message || (mode === 'hide' ? 'Photo hidden.' : 'Deleted.'));
+          } else {
+            err.textContent = data.error || 'Incorrect Admin PIN.';
+            err.classList.remove('hidden');
+          }
+        } else if (mode === 'bulkHide' || mode === 'bulkDelete') {
+          const ids = [...selectedIds];
+          const data = await api(APPS_SCRIPT_URL + '?t=' + Date.now(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: mode, ids, pin: entered })
+          });
+          if (data.ok) {
+            adminPinUnlocked = entered;
+            const idSet = new Set(ids);
+            if (mode === 'bulkHide') {
+              const moved = approvedPhotos.filter(x => idSet.has(x.id));
+              approvedPhotos = approvedPhotos.filter(x => !idSet.has(x.id));
+              hiddenCount += moved.length;
+              if (hiddenItems.length) {
+                moved.forEach(m => { m.status = 'hidden'; hiddenItems.unshift(m); });
+              }
+            } else {
+              approvedPhotos = approvedPhotos.filter(x => !idSet.has(x.id));
+            }
+            selectedIds.clear();
+            selectMode = false;
+            closePinModal();
+            renderNavigation();
+            updateBulkBar();
+            renderActiveSection();
+            showToast(data.message || 'Done!');
           } else {
             err.textContent = data.error || 'Incorrect Admin PIN.';
             err.classList.remove('hidden');
@@ -1157,11 +1130,11 @@
           const ok = await fetchUnlockedQueue(entered);
           if (ok) {
             adminPinUnlocked = entered;
-            if (pinModalIntent.mode === 'unlockHidden') hiddenExpanded = true;
+            if (mode === 'unlockHidden') hiddenExpanded = true;
             closePinModal();
             renderNavigation();
             renderActiveSection();
-            showToast(pinModalIntent.mode === 'unlockHidden' ? 'Hidden photos unlocked.' : 'Queue unlocked! Review items and click Publish.');
+            showToast(mode === 'unlockHidden' ? 'Hidden photos unlocked.' : 'Queue unlocked! Review items and click Publish.');
           } else {
             err.textContent = 'Incorrect Admin PIN.';
             err.classList.remove('hidden');
@@ -1172,7 +1145,7 @@
         err.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = pinModalIntent.mode === 'delete' ? 'Delete Now' : (pinModalIntent.mode === 'hide' ? 'Hide Now' : 'Unlock & View');
+        btn.textContent = mode === 'delete' ? 'Delete Now' : (mode === 'hide' ? 'Hide Now' : 'Unlock & View');
       }
     });
 
@@ -1193,7 +1166,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'like', id })
         });
-      } catch (_) { }
+      } catch (_) {}
     }
 
     async function sendModeration(id, action) {
@@ -1228,11 +1201,11 @@
       document.getElementById('lbNote').textContent = p.note;
       document.getElementById('lbDateTime').textContent = `Uploaded ${formatDate(p.date)} at ${p.time}`;
       document.getElementById('lbDownloadOriginalLink').href = p.downloadUrl;
-      const badge = document.getElementById('lbStatusBadge');
-      const pubBtn = document.getElementById('lbPublishBtn');
+      const badge   = document.getElementById('lbStatusBadge');
+      const pubBtn  = document.getElementById('lbPublishBtn');
       const likeBtn = document.getElementById('lbLikeBtn');
       const hideBtn = document.getElementById('lbHideBtn');
-      const delBtn = document.getElementById('lbDeleteBtn');
+      const delBtn  = document.getElementById('lbDeleteBtn');
 
       if (p.status === 'pending') {
         badge.textContent = 'Pending Review';
@@ -1349,7 +1322,7 @@
               });
             }
             layer.on('mouseover', () => layer.setStyle({ weight: 3, color: '#FACC15', fillOpacity: 0.34 }));
-            layer.on('mouseout', () => layer.setStyle(baseStyle));
+            layer.on('mouseout',  () => layer.setStyle(baseStyle));
             layer.on('click', () => {
               layer.setStyle({ weight: 3, color: '#FACC15', fillOpacity: 0.34 });
             });
@@ -1464,8 +1437,10 @@
       e.target.value = '';
       if (!files.length) return;
       const slots = Math.max(0, MAX_PHOTOS - stagedUploads.length);
-      for (const file of files.slice(0, slots)) {
-        try { stagedUploads.push(await compressFile(file)); } catch (_) { }
+      const batch = files.slice(0, slots);
+      for (let i = 0; i < batch.length; i += 4) {
+        const res = await Promise.all(batch.slice(i, i + 4).map(f => compressFile(f).catch(() => null)));
+        res.filter(Boolean).forEach(x => stagedUploads.push(x));
       }
       renderStagedFiles();
     });
@@ -1667,11 +1642,15 @@
     };
     document.getElementById('lockAdminBtn').addEventListener('click', lockAllAdmin);
     document.getElementById('hiddenLockBtn').addEventListener('click', e => { e.stopPropagation(); lockAllAdmin(); });
-    document.getElementById('hiddenToggleBar').addEventListener('click', () => {
+    document.getElementById('hiddenToggleBar').addEventListener('click', async () => {
       if (!adminPinUnlocked) {
         openPinModal('unlockHidden');
       } else {
         hiddenExpanded = !hiddenExpanded;
+        if (hiddenExpanded && hiddenCount > 0 && !hiddenItems.length) {
+          showToast('Loading hidden photos...');
+          await fetchUnlockedQueue(adminPinUnlocked);
+        }
         renderHiddenSection();
       }
     });
@@ -1686,15 +1665,49 @@
       if (activeSection === 'files') renderFilesList();
       else renderGallery();
     });
-    document.getElementById('gridViewBtn').addEventListener('click', () => {
-      viewMode = 'grid';
+    document.getElementById('selectModeBtn').addEventListener('click', () => {
+      selectMode = !selectMode;
+      if (!selectMode) selectedIds.clear();
       renderNavigation();
+      updateBulkBar();
       renderGallery();
     });
-    document.getElementById('timelineViewBtn').addEventListener('click', () => {
-      viewMode = 'timeline';
+    document.getElementById('bulkDoneBtn').addEventListener('click', () => {
+      selectMode = false;
+      selectedIds.clear();
       renderNavigation();
+      updateBulkBar();
       renderGallery();
+    });
+    document.getElementById('bulkSelectAllBtn').addEventListener('click', () => {
+      getFilteredItems().forEach(p => { if (p.status === 'approved') selectedIds.add(p.id); });
+      updateBulkBar();
+      renderGallery();
+    });
+    document.getElementById('bulkClearBtn').addEventListener('click', () => {
+      selectedIds.clear();
+      updateBulkBar();
+      renderGallery();
+    });
+    document.getElementById('bulkDownloadBtn').addEventListener('click', downloadSelectedPhotos);
+    document.getElementById('bulkHideBtn').addEventListener('click', () => {
+      if (!selectedIds.size) { showToast('Select at least 1 photo first.'); return; }
+      openPinModal('bulkHide');
+    });
+    document.getElementById('bulkDeleteBtn').addEventListener('click', () => {
+      if (!selectedIds.size) { showToast('Select at least 1 photo first.'); return; }
+      openPinModal('bulkDelete');
+    });
+
+    // Click OUTSIDE Lightbox card (or press Escape / Arrow keys) to collapse
+    document.getElementById('lightboxModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('lightboxModal')) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (currentLightboxIndex < 0) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') openLightbox(currentLightboxIndex - 1);
+      if (e.key === 'ArrowRight') openLightbox(currentLightboxIndex + 1);
     });
 
     document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
@@ -1722,5 +1735,4 @@
     loadArchive();
   </script>
 </body>
-
 </html>
